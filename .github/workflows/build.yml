@@ -77,8 +77,13 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "sip-riego-$VERSION.apk"
           PRERELEASE=""
           case "$VERSION" in *-*) PRERELEASE="--prerelease";; esac
-          gh release create "$GITHUB_REF_NAME" "sip-riego-$VERSION.apk" \
-            --title "SIP Riego $VERSION" --generate-notes $PRERELEASE
+          # The release may already exist if it was drafted on github.com with this tag.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "sip-riego-$VERSION.apk" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "sip-riego-$VERSION.apk" \
+              --title "SIP Riego $VERSION" --generate-notes $PRERELEASE
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
