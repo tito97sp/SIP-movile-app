@@ -55,6 +55,10 @@ class ControllerSession extends ChangeNotifier {
   List<Program> programs = [];
   ConfigSnapshot? config;
 
+  /// Key of the transient demo profile (never stored).
+  static const demoKey = '__demo__';
+  bool get isDemo => profile.key == demoKey;
+
   SipApi get api => _api!;
   bool get hasBridge => bridge != null;
   int get stationCount => settings?.stations ?? (stationInfo?.names.length ?? 8);
@@ -103,7 +107,7 @@ class ControllerSession extends ChangeNotifier {
       await refreshAll();
       profile.lastTransport = kind;
       if (bridge != null && profile.deviceId.isEmpty) profile.deviceId = bridge!.id;
-      await devices.upsert(profile);
+      if (!isDemo) await devices.upsert(profile);
       state = SessionState.connected;
       _startPolling();
     } on SipAuthException {
@@ -208,7 +212,7 @@ class ControllerSession extends ChangeNotifier {
     programs = await api.programs();
     if (hasBridge) {
       config = await api.exportConfig();
-      await configs.save(profile.key, config!);
+      if (!isDemo) await configs.save(profile.key, config!);
     }
     _notify();
   }

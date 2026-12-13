@@ -152,5 +152,18 @@
   "saved": "Guardado",
   "connectionSection": "Conexión",
   "firmware": "Versión de SIP",
-  "errJoinWifi": "No se pudo conectar a la Wi-Fi \"{ssid}\". Conéctate a ella desde los ajustes del teléfono y pulsa Reintentar."
+  "errJoinWifi": "No se pudo conectar a la Wi-Fi \"{ssid}\". Conéctate a ella desde los ajustes del teléfono y pulsa Reintentar.",
+  "demoController": "Controlador demo",
+  "tryDemo": "Probar modo demo",
+  "demoBanner": "MODO DEMO · controlador simulado, no se riega nada",
+  "updateAvailable": "Nueva versión {version} disponible",
+  "updateNow": "Actualizar",
+  "later": "Más tarde",
+  "downloading": "Descargando… {percent}%",
+  "installing": "Abriendo el instalador…",
+  "updateFailed": "Error al actualizar: {detail}",
+  "checkUpdates": "Buscar actualizaciones",
+  "upToDate": "Tienes la última versión ({version})",
+  "updateCheckFailed": "No se pudo comprobar si hay actualizaciones. ¿Hay conexión a internet?",
+  "about": "Acerca de"
 }

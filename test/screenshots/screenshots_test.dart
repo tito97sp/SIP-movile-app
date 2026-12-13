@@ -10,6 +10,7 @@ import 'package:sip_mobile/app.dart';
 import 'package:sip_mobile/core/model/device_profile.dart';
 import 'package:sip_mobile/core/transport/transport.dart';
 import 'package:sip_mobile/state/devices_model.dart';
+import 'package:sip_mobile/state/update_model.dart';
 import 'package:sip_mobile/ui/screens/controller_screen.dart';
 
 import '../fake_sip.dart';
@@ -66,7 +67,10 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('es')];
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: devices, child: const SipApp()));
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider.value(value: devices),
+      ChangeNotifierProvider(create: (_) => UpdateModel(supported: false)),
+    ], child: const SipApp()));
     await tester.pump(const Duration(seconds: 1));
     if (home is! SipApp) {
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first);

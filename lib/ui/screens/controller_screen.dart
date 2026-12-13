@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/demo/demo_sip.dart';
 import '../../core/model/device_profile.dart';
 import '../../core/storage/config_store.dart';
 import '../../core/transport/transport.dart';
@@ -21,6 +22,15 @@ class ControllerScreen extends StatelessWidget {
 
   /// Tests and demos only: replaces the real Wi-Fi/BLE transport.
   final SipTransport Function()? transportFactory;
+
+  /// Opens a simulated controller (demo mode): no hardware, nothing saved.
+  static Route<void> demoRoute(String name) => MaterialPageRoute(
+        builder: (_) => ControllerScreen(
+          profile: DeviceProfile(key: ControllerSession.demoKey, name: name),
+          kind: TransportKind.wifi,
+          transportFactory: DemoSip.new,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +73,7 @@ class _ControllerViewState extends State<_ControllerView> {
       case SessionState.connected:
       case SessionState.disconnected:
         body = Column(children: [
+          if (s.isDemo) const _DemoStrip(),
           if (s.state == SessionState.disconnected)
             MaterialBanner(
               content: Text(l.disconnected),
@@ -113,6 +124,29 @@ class _ControllerViewState extends State<_ControllerView> {
               ],
             )
           : null,
+    );
+  }
+}
+
+/// Permanent reminder that nothing here touches a real controller.
+class _DemoStrip extends StatelessWidget {
+  const _DemoStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      color: c.tertiaryContainer,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Row(children: [
+        Icon(Icons.science_outlined, size: 18, color: c.onTertiaryContainer),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(context.l.demoBanner,
+              style: TextStyle(color: c.onTertiaryContainer, fontWeight: FontWeight.w600)),
+        ),
+      ]),
     );
   }
 }

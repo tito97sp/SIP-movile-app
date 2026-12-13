@@ -54,6 +54,17 @@ void main() {
     s.dispose();
   });
 
+  test('demo sessions are never saved', () async {
+    final s = ControllerSession(
+        profile: DeviceProfile(key: ControllerSession.demoKey, name: 'Demo'),
+        kind: TransportKind.wifi, devices: devices, configs: configs, transportFactory: FakeSip.new);
+    await s.connect();
+    expect(s.state, SessionState.connected);
+    expect(store.saved, isEmpty);
+    expect(configs.cache, isEmpty);
+    s.dispose();
+  });
+
   test('missing passphrase asks the user, then reconnects', () async {
     final p = DeviceProfile(key: 'k2', name: 'Farm');
     final s = session(FakeSip(passphrase: 'opendoor'), p);

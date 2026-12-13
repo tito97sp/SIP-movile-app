@@ -25,6 +25,12 @@ The user explicitly picks Wi-Fi or Bluetooth on each controller card; the last o
    filled in from the label. Type the SIP passphrase only if it is enabled in SIP.
 3. Tap **Wi-Fi** or **Bluetooth** on the controller card.
 
+### Demo mode
+
+*Try demo mode* on the controller list opens a simulated controller: 8 stations, 3 programs, a log,
+manual runs, run once, rain delay and options that behave like a real SIP on the phone's clock. Nothing
+is saved and no hardware is needed: useful to learn the app or show it to someone.
+
 ## Features (v1)
 
 | Tab | What you can do |
@@ -67,6 +73,29 @@ Every push builds an APK in GitHub Actions (*Actions › Build apps › Artifact
 `app-release.apk` and install it on the phone (allow "install unknown apps"). Without signing secrets
 the APK is signed with a debug key: fine for sideloading, not for the Play Store. To sign properly, add
 the secrets listed in `.github/workflows/build.yml`.
+
+### Releases and in-app updates (Android)
+
+Push a tag to publish a release:
+
+```bash
+git tag v1.1.0 && git push origin v1.1.0
+```
+
+CI builds `sip-riego-1.1.0.apk` (version name from the tag) and attaches it to a GitHub release. When the
+phone has internet, the app checks the latest release at start-up (or *menu › Check for updates*), shows
+a banner and, on *Update now*, downloads the APK, verifies its SHA-256 and opens the Android installer.
+Tags with a suffix (`v1.2.0-beta`) become pre-releases and are not offered.
+
+Requirements:
+
+- **Stable signing key.** Android installs an update only if it is signed with the same key, so tag
+  builds fail without the `ANDROID_KEYSTORE_*` secrets. Phones that installed a debug-signed APK must
+  uninstall it once before the first signed one.
+- **Public releases.** The app reads `api.github.com/repos/<repo>/releases/latest` without credentials,
+  so the repository (or a separate releases repository, set at build time with
+  `--dart-define=UPDATE_REPO=owner/name`) must be public.
+- iPhone apps cannot update themselves; they update through TestFlight or the App Store.
 
 ## Development
 

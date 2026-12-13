@@ -514,4 +514,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String errJoinWifi(String ssid) {
     return 'Could not join the Wi-Fi \"$ssid\". Connect to it from the phone settings and tap Retry.';
   }
+
+  @override
+  String get demoController => 'Demo controller';
+
+  @override
+  String get tryDemo => 'Try demo mode';
+
+  @override
+  String get demoBanner =>
+      'DEMO MODE · simulated controller, nothing is watered';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String downloading(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get installing => 'Opening the installer…';
+
+  @override
+  String updateFailed(String detail) {
+    return 'Update failed: $detail';
+  }
+
+  @override
+  String get checkUpdates => 'Check for updates';
+
+  @override
+  String upToDate(String version) {
+    return 'You have the latest version ($version)';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'Could not check for updates. Is there an internet connection?';
+
+  @override
+  String get about => 'About';
 }

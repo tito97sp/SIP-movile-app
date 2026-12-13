@@ -8,6 +8,8 @@ import '../util.dart';
 import 'controller_screen.dart';
 import 'device_form_screen.dart';
 import 'qr_scan_screen.dart';
+import '../widgets/app_menu.dart';
+import '../widgets/update_banner.dart';
 
 class DevicesScreen extends StatelessWidget {
   const DevicesScreen({super.key});
@@ -18,15 +20,24 @@ class DevicesScreen extends StatelessWidget {
     final model = context.watch<DevicesModel>();
     final devices = model.devices;
     return Scaffold(
-      appBar: AppBar(title: Text(l.controllers)),
+      appBar: AppBar(title: Text(l.controllers), actions: const [AppMenu()]),
       body: !model.loaded
           ? const Center(child: CircularProgressIndicator())
           : devices.isEmpty
               ? _Empty(onAdd: () => _add(context))
-              : ListView.builder(
+              : ListView(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-                  itemCount: devices.length,
-                  itemBuilder: (c, i) => _DeviceCard(device: devices[i]),
+                  children: [
+                    const UpdateBanner(),
+                    for (final d in devices) _DeviceCard(device: d),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => Navigator.push(context, ControllerScreen.demoRoute(l.demoController)),
+                        icon: const Icon(Icons.science_outlined),
+                        label: Text(l.tryDemo),
+                      ),
+                    ),
+                  ],
                 ),
       floatingActionButton: devices.isEmpty
           ? null
@@ -88,6 +99,15 @@ class _Empty extends StatelessWidget {
             label: Text(l.addController),
             style: FilledButton.styleFrom(minimumSize: const Size(220, 56)),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.push(context, ControllerScreen.demoRoute(l.demoController)),
+            icon: const Icon(Icons.science_outlined),
+            label: Text(l.tryDemo),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(220, 48)),
+          ),
+          const SizedBox(height: 24),
+          const UpdateBanner(),
         ]),
       ),
     );

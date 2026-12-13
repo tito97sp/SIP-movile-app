@@ -518,4 +518,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String errJoinWifi(String ssid) {
     return 'No se pudo conectar a la Wi-Fi \"$ssid\". Conéctate a ella desde los ajustes del teléfono y pulsa Reintentar.';
   }
+
+  @override
+  String get demoController => 'Controlador demo';
+
+  @override
+  String get tryDemo => 'Probar modo demo';
+
+  @override
+  String get demoBanner => 'MODO DEMO · controlador simulado, no se riega nada';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Nueva versión $version disponible';
+  }
+
+  @override
+  String get updateNow => 'Actualizar';
+
+  @override
+  String get later => 'Más tarde';
+
+  @override
+  String downloading(String percent) {
+    return 'Descargando… $percent%';
+  }
+
+  @override
+  String get installing => 'Abriendo el instalador…';
+
+  @override
+  String updateFailed(String detail) {
+    return 'Error al actualizar: $detail';
+  }
+
+  @override
+  String get checkUpdates => 'Buscar actualizaciones';
+
+  @override
+  String upToDate(String version) {
+    return 'Tienes la última versión ($version)';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'No se pudo comprobar si hay actualizaciones. ¿Hay conexión a internet?';
+
+  @override
+  String get about => 'Acerca de';
 }

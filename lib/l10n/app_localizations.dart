@@ -1012,6 +1012,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not join the Wi-Fi \"{ssid}\". Connect to it from the phone settings and tap Retry.'**
   String errJoinWifi(String ssid);
+
+  /// No description provided for @demoController.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo controller'**
+  String get demoController;
+
+  /// No description provided for @tryDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try demo mode'**
+  String get tryDemo;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO MODE · simulated controller, nothing is watered'**
+  String get demoBanner;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get later;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String downloading(String percent);
+
+  /// No description provided for @installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the installer…'**
+  String get installing;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed: {detail}'**
+  String updateFailed(String detail);
+
+  /// No description provided for @checkUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkUpdates;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version ({version})'**
+  String upToDate(String version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates. Is there an internet connection?'**
+  String get updateCheckFailed;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
 }
 
 class _AppLocalizationsDelegate

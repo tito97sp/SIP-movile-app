@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sip_mobile/app.dart';
 import 'package:sip_mobile/state/devices_model.dart';
+import 'package:sip_mobile/state/update_model.dart';
 
 import 'session_test.dart' show MemoryConfigStore, MemoryDeviceStore;
 
@@ -9,9 +10,37 @@ void main() {
   testWidgets('empty device list invites to scan a QR label', (tester) async {
     final devices = DevicesModel(MemoryDeviceStore(), MemoryConfigStore());
     await devices.load();
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: devices, child: const SipApp()));
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider.value(value: devices),
+      ChangeNotifierProvider(create: (_) => UpdateModel(supported: false)),
+    ], child: const SipApp()));
     await tester.pumpAndSettle();
     expect(find.text('Controllers'), findsOneWidget);
     expect(find.text('Add controller'), findsOneWidget);
+  });
+
+  testWidgets('demo mode opens a simulated controller without saving it', (tester) async {
+    final store = MemoryDeviceStore();
+    final devices = DevicesModel(store, MemoryConfigStore());
+    await devices.load();
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider.value(value: devices),
+      ChangeNotifierProvider(create: (_) => UpdateModel(supported: false)),
+    ], child: const SipApp()));
+    await tester.pump();
+    await tester.tap(find.text('Try demo mode'));
+    // The simulator answers each request after a short latency.
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.textContaining('DEMO MODE'), findsOneWidget);
+    expect(find.text('1. Goteo olivos'), findsOneWidget);
+    await tester.tap(find.text('Programs').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Riego mañana'), findsOneWidget);
+    expect(store.saved, isEmpty);
+    // Leave the screen so the session (and its polling timer) is disposed.
+    await tester.pageBack();
+    await tester.pump(const Duration(seconds: 1));
   });
 }

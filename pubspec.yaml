@@ -51,6 +51,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_ui: ^1.1.8
+  ota_update: ^7.1.0
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

@@ -291,5 +291,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "demoController": "Demo controller",
+  "tryDemo": "Try demo mode",
+  "demoBanner": "DEMO MODE · simulated controller, nothing is watered",
+  "updateAvailable": "Version {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "later": "Later",
+  "downloading": "Downloading… {percent}%",
+  "@downloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "installing": "Opening the installer…",
+  "updateFailed": "Update failed: {detail}",
+  "@updateFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "checkUpdates": "Check for updates",
+  "upToDate": "You have the latest version ({version})",
+  "@upToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Could not check for updates. Is there an internet connection?",
+  "about": "About"
 }
