@@ -24,6 +24,7 @@ String errorText(AppLocalizations l, Object? e) {
       TransportError.pinLocked => l.errPinLocked,
       TransportError.protocol => l.errProtocol(e.detail),
       TransportError.permissionDenied => l.errPermission,
+      TransportError.wifiNotJoined => l.errJoinWifi(e.detail),
     };
   }
   if (e is SipApiException) return l.errGeneric(e.message);

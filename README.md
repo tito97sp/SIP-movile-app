@@ -63,10 +63,10 @@ Note: in hotspot mode the Pi's Wi-Fi no longer joins other networks (use Etherne
 
 ## Install the app
 
-Every push builds an APK in GitHub Actions (*Actions › Android APK › Artifacts*). Download
+Every push builds an APK in GitHub Actions (*Actions › Build apps › Artifacts*). Download
 `app-release.apk` and install it on the phone (allow "install unknown apps"). Without signing secrets
 the APK is signed with a debug key: fine for sideloading, not for the Play Store. To sign properly, add
-the secrets listed in `.github/workflows/android.yml`.
+the secrets listed in `.github/workflows/build.yml`.
 
 ## Development
 
@@ -99,6 +99,13 @@ license for commercial use — review it before upgrading.
 
 ### iPhone
 
-The code is cross-platform and `ios/` contains the needed permission texts. Joining the hotspot
-automatically is Android-only for now (on iOS the user joins the Wi-Fi from Settings, or uses BLE).
-Building for iOS needs a Mac with Xcode.
+Every push also compiles the iOS app in GitHub Actions (job `ios`, unsigned). Installing on an
+iPhone always requires signing with an Apple account:
+
+* **Free Apple ID + Mac with Xcode**: open `ios/Runner.xcworkspace`, select your team and run on the
+  connected iPhone (Debug). The app expires after 7 days. Free accounts cannot use the Hotspot
+  Configuration capability, so join the controller's Wi-Fi from Settings (Bluetooth works normally).
+* **Apple Developer Program**: enable the *Hotspot Configuration* and *Access WiFi Information*
+  capabilities for the app id `com.sipirrigation.sipMobile`, then distribute through **TestFlight**
+  (recommended for field users) or ad hoc. Release builds include `ios/Runner/Runner.entitlements`,
+  so the app joins the controller's hotspot by itself (iOS shows a "Join network?" alert once).

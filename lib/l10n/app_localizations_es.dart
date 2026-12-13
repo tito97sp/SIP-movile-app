@@ -513,4 +513,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firmware => 'Versión de SIP';
+
+  @override
+  String errJoinWifi(String ssid) {
+    return 'No se pudo conectar a la Wi-Fi \"$ssid\". Conéctate a ella desde los ajustes del teléfono y pulsa Reintentar.';
+  }
 }

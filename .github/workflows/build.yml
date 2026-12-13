@@ -1,4 +1,4 @@
-name: Android APK
+name: Build apps
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -52,4 +52,34 @@ jobs:
         with:
           name: sip-mobile-apk-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  ios:
+    # Compile check for iPhone. Unsigned: nothing installable yet. When an Apple
+    # Developer account exists, add signing secrets and upload to TestFlight.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build iOS (no code signing)
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+
+      - name: Package unsigned app
+        run: |
+          cd build/ios/iphoneos
+          zip -qr ../../../Runner-unsigned.app.zip Runner.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sip-mobile-ios-unsigned-${{ github.run_number }}
+          path: Runner-unsigned.app.zip
           if-no-files-found: error

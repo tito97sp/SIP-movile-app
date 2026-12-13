@@ -151,5 +151,6 @@
   "requirePassphrase": "Requerir contraseña",
   "saved": "Guardado",
   "connectionSection": "Conexión",
-  "firmware": "Versión de SIP"
+  "firmware": "Versión de SIP",
+  "errJoinWifi": "No se pudo conectar a la Wi-Fi \"{ssid}\". Conéctate a ella desde los ajustes del teléfono y pulsa Reintentar."
 }

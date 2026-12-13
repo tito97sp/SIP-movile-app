@@ -40,6 +40,9 @@ enum TransportError {
   pinLocked,
   protocol,
   permissionDenied,
+
+  /// The phone could not join the controller's hotspot (detail = SSID).
+  wifiNotJoined,
 }
 
 class TransportException implements Exception {

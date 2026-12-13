@@ -509,4 +509,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firmware => 'SIP version';
+
+  @override
+  String errJoinWifi(String ssid) {
+    return 'Could not join the Wi-Fi \"$ssid\". Connect to it from the phone settings and tap Retry.';
+  }
 }

@@ -45,6 +45,7 @@ class ControllerSession extends ChangeNotifier {
   Timer? _poll;
   StreamSubscription<void>? _dropSub;
   bool _disposed = false;
+  bool _joinFailed = false;
 
   BridgeInfo? bridge;
   ControllerSettings? settings;
@@ -109,6 +110,12 @@ class ControllerSession extends ChangeNotifier {
       needsPassphrase = true;
       state = SessionState.failed;
       error = const SipAuthException();
+    } on TransportException catch (e) {
+      state = SessionState.failed;
+      error = (kind == TransportKind.wifi && _joinFailed && profile.ssid.isNotEmpty &&
+              (e.error == TransportError.unreachable || e.error == TransportError.timeout))
+          ? TransportException(TransportError.wifiNotJoined, profile.ssid)
+          : e;
     } catch (e) {
       state = SessionState.failed;
       error = e;
@@ -123,8 +130,7 @@ class ControllerSession extends ChangeNotifier {
           host: profile.ip,
           port: profile.port,
           onConnect: () async {
-            final ok = await WifiHotspot.join(profile.ssid, profile.wifiPassword);
-            if (!ok) throw const TransportException(TransportError.unreachable, 'wifi');
+            _joinFailed = !await WifiHotspot.join(profile.ssid, profile.wifiPassword);
           },
         );
       case TransportKind.ble:

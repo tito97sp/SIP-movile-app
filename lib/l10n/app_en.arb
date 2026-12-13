@@ -283,5 +283,13 @@
   "requirePassphrase": "Require passphrase",
   "saved": "Saved",
   "connectionSection": "Connection",
-  "firmware": "SIP version"
+  "firmware": "SIP version",
+  "errJoinWifi": "Could not join the Wi-Fi \"{ssid}\". Connect to it from the phone settings and tap Retry.",
+  "@errJoinWifi": {
+    "placeholders": {
+      "ssid": {
+        "type": "String"
+      }
+    }
+  }
 }

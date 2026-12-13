@@ -1006,6 +1006,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SIP version'**
   String get firmware;
+
+  /// No description provided for @errJoinWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join the Wi-Fi \"{ssid}\". Connect to it from the phone settings and tap Retry.'**
+  String errJoinWifi(String ssid);
 }
 
 class _AppLocalizationsDelegate
