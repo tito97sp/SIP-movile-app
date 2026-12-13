@@ -9,6 +9,14 @@ neither the Pi nor the phone needs a connection. The phone talks to the Pi direc
 
 The user explicitly picks Wi-Fi or Bluetooth on each controller card; the last one used is highlighted.
 
+<p>
+<img src="docs/screenshots/1_controllers.png" width="19%">
+<img src="docs/screenshots/2_status.png" width="19%">
+<img src="docs/screenshots/3_programs.png" width="19%">
+<img src="docs/screenshots/4_program_editor.png" width="19%">
+<img src="docs/screenshots/5_settings.png" width="19%">
+</p>
+
 ## Field workflow
 
 1. **Once, at installation** (on the Pi, see *Raspberry Pi setup*): enable the plugin, create the hotspot,

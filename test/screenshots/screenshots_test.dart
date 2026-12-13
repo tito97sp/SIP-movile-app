@@ -1,0 +1,117 @@
+// Renders the main screens to PNG for documentation. Skipped unless
+// SCREENSHOTS=1:   SCREENSHOTS=1 flutter test test/screenshots --update-goldens
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sip_mobile/app.dart';
+import 'package:sip_mobile/core/model/device_profile.dart';
+import 'package:sip_mobile/core/transport/transport.dart';
+import 'package:sip_mobile/state/devices_model.dart';
+import 'package:sip_mobile/ui/screens/controller_screen.dart';
+
+import '../fake_sip.dart';
+import '../session_test.dart' show MemoryConfigStore, MemoryDeviceStore;
+
+Future<void> loadFonts() async {
+  final sdk = Platform.environment['FLUTTER_ROOT'] ?? '';
+  final dir = '$sdk/bin/cache/artifacts/material_fonts';
+  Future<ByteData> f(String n) async => ByteData.sublistView(await File('$dir/$n').readAsBytes());
+  await (FontLoader('Roboto')
+        ..addFont(f('Roboto-Regular.ttf'))
+        ..addFont(f('Roboto-Medium.ttf'))
+        ..addFont(f('Roboto-Bold.ttf')))
+      .load();
+  await (FontLoader('MaterialIcons')..addFont(f('MaterialIcons-Regular.otf'))).load();
+}
+
+void main() {
+  final enabled = Platform.environment['SCREENSHOTS'] == '1';
+
+  late DevicesModel devices;
+  late FakeSip fake;
+  late DeviceProfile farm;
+
+  setUp(() async {
+    devices = DevicesModel(MemoryDeviceStore(), MemoryConfigStore());
+    farm = DeviceProfile(
+        key: 'a', name: 'Finca Norte', bleName: 'SIP-a1b2c3', pin: '123456', ssid: 'SIP-a1b2c3',
+        lastTransport: TransportKind.wifi);
+    await devices.upsert(farm);
+    await devices.upsert(DeviceProfile(key: 'b', name: 'Olivar Sur', bleName: 'SIP-77f0e1', pin: '1', ip: ''));
+    await devices.load();
+    fake = FakeSip()
+      ..mm = 1
+      ..names = ['Goteo olivos', 'Huerta', 'Frutales', 'Césped', 'Invernadero', 'Setos', 'Viña', 'Reserva']
+      ..statusOverride = {
+        1: {'status': 'on', 'reason': 'program', 'programName': 'Manual Mode', 'remaining': 754},
+        2: {'status': 'waiting', 'reason': 'program', 'programName': 'P1', 'remaining': 900},
+      }
+      ..pd = [
+        {'name': 'Riego mañana', 'enabled': 1, 'type': 'alldays', 'day_mask': 0x55, 'interval_base_day': 0,
+         'start_min': 390, 'stop_min': 420, 'cycle_min': 0, 'duration_sec': [900], 'station_mask': [7]},
+        {'name': 'Invernadero', 'enabled': 1, 'type': 'interval', 'day_mask': 1, 'interval_base_day': 2,
+         'start_min': 480, 'stop_min': 1200, 'cycle_min': 180, 'duration_sec': [300], 'station_mask': [16]},
+        {'name': 'Césped verano', 'enabled': 0, 'type': 'evendays', 'day_mask': 127, 'interval_base_day': 0,
+         'start_min': 1290, 'stop_min': 1320, 'cycle_min': 0, 'duration_sec': [1200], 'station_mask': [8]},
+      ];
+  });
+
+  Future<void> pumpApp(WidgetTester tester, Widget home) async {
+    await tester.runAsync(loadFonts);
+    tester.view.physicalSize = const Size(1080, 2280);
+    tester.view.devicePixelRatio = 2.625;
+    tester.platformDispatcher.localesTestValue = const [Locale('es')];
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: devices, child: const SipApp()));
+    await tester.pump(const Duration(seconds: 1));
+    if (home is! SipApp) {
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      nav.push(MaterialPageRoute<void>(builder: (_) => home));
+    }
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  Future<void> shot(WidgetTester tester, String name) async {
+    await tester.pump(const Duration(milliseconds: 500));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('../../docs/screenshots/$name.png'));
+  }
+
+  ControllerScreen controller() =>
+      ControllerScreen(profile: farm, kind: TransportKind.wifi, transportFactory: () => fake);
+
+  testWidgets('controllers list', (t) async {
+    await pumpApp(t, const SipApp());
+    await shot(t, '1_controllers');
+  }, skip: !enabled);
+
+  testWidgets('status', (t) async {
+    await pumpApp(t, controller());
+    await shot(t, '2_status');
+  }, skip: !enabled);
+
+  testWidgets('programs', (t) async {
+    await pumpApp(t, controller());
+    await t.tap(find.text('Programas').last);
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '3_programs');
+    await t.tap(find.text('Editar').first);
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '4_program_editor');
+  }, skip: !enabled);
+
+  testWidgets('settings', (t) async {
+    await pumpApp(t, controller());
+    await t.tap(find.text('Ajustes').last);
+    await t.pump(const Duration(seconds: 1));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '5_settings');
+  }, skip: !enabled);
+}

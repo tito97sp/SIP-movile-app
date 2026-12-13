@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.sipirrigation.sip_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // permission_handler_android requires 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -14,10 +14,13 @@ import '../tabs/status_tab.dart';
 import '../util.dart';
 
 class ControllerScreen extends StatelessWidget {
-  const ControllerScreen({super.key, required this.profile, required this.kind});
+  const ControllerScreen({super.key, required this.profile, required this.kind, this.transportFactory});
 
   final DeviceProfile profile;
   final TransportKind kind;
+
+  /// Tests and demos only: replaces the real Wi-Fi/BLE transport.
+  final SipTransport Function()? transportFactory;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,7 @@ class ControllerScreen extends StatelessWidget {
         kind: kind,
         devices: devices,
         configs: devices.configs,
+        transportFactory: transportFactory,
       )..connect(),
       child: const _ControllerView(),
     );

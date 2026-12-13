@@ -12,6 +12,9 @@ class FakeSip implements SipTransport {
   final requests = <SipRequest>[];
   final _drop = StreamController<void>.broadcast();
   bool connected = false;
+
+  /// Optional per-station overrides for /api/status (screenshots).
+  Map<int, Map<String, dynamic>> statusOverride = {};
   int en = 1, mm = 0, rd = 0, nbrd = 1;
   List<Map<String, dynamic>> pd = [];
   List<String> names = List.generate(8, (i) => 'Zone ${i + 1}');
@@ -50,7 +53,8 @@ class FakeSip implements SipTransport {
         return _json([
           {'systemName': 'Farm'},
           for (var i = 0; i < 8; i++)
-            {'station': i, 'status': 'off', 'reason': '', 'master': 0, 'programName': '', 'remaining': 0, 'name': names[i]},
+            {'station': i, 'status': 'off', 'reason': '', 'master': 0, 'programName': '', 'remaining': 0, 'name': names[i],
+             ...?statusOverride[i]},
         ]);
       case '/jo':
         return _json({'fwv': '5.1-SIP', 'seq': 1, 'mas': 0, 'wl': 100, 'upas': 0, 'lg': 1});
