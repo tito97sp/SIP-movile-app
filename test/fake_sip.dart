@@ -1,0 +1,113 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:sip_mobile/core/transport/transport.dart';
+
+/// In-memory imitation of a SIP controller with the mobile_bridge plugin.
+class FakeSip implements SipTransport {
+  FakeSip({this.passphrase = '', this.bridge = true});
+
+  final String passphrase;
+  final bool bridge;
+  final requests = <SipRequest>[];
+  final _drop = StreamController<void>.broadcast();
+  bool connected = false;
+  int en = 1, mm = 0, rd = 0, nbrd = 1;
+  List<Map<String, dynamic>> pd = [];
+  List<String> names = List.generate(8, (i) => 'Zone ${i + 1}');
+  Map<String, dynamic> options = {'name': 'Farm', 'nbrd': 1, 'idd': 0, 'wl': 100, 'mas': 0, 'upas': 0};
+  static const devt = 20000 * 86400 + 6 * 3600;
+
+  @override
+  TransportKind get kind => TransportKind.wifi;
+  @override
+  Stream<void> get onDisconnected => _drop.stream;
+  void dropLink() => _drop.add(null);
+
+  @override
+  Future<void> connect() async => connected = true;
+  @override
+  Future<void> close() async => connected = false;
+
+  SipResponse _json(Object o) => SipResponse(200, jsonEncode(o), contentType: 'application/json');
+  static const _home = SipResponse(303, '', location: '/');
+
+  @override
+  Future<SipResponse> send(SipRequest r) async {
+    requests.add(r);
+    final q = r.query;
+    if (r.path == '/api/v1/info') {
+      return bridge ? _json({'api': 1, 'id': 'abc123', 'name': 'Farm', 'fwv': '5.1', 'upas': 0}) : const SipResponse(404, '');
+    }
+    if (passphrase.isNotEmpty && q['pw'] != passphrase) {
+      return q.containsKey('pw') ? const SipResponse(401, '') : const SipResponse(303, '', location: '/login');
+    }
+    switch (r.path) {
+      case '/jc':
+        return _json({'devt': devt, 'nbrd': nbrd, 'en': en, 'rd': rd, 'rdst': 0, 'rs': 0, 'mm': mm,
+          'loc': '', 'sbits': [0], 'ps': List.filled(8, [0, 0]), 'ct': '45', 'tu': 'C'});
+      case '/api/status':
+        return _json([
+          {'systemName': 'Farm'},
+          for (var i = 0; i < 8; i++)
+            {'station': i, 'status': 'off', 'reason': '', 'master': 0, 'programName': '', 'remaining': 0, 'name': names[i]},
+        ]);
+      case '/jo':
+        return _json({'fwv': '5.1-SIP', 'seq': 1, 'mas': 0, 'wl': 100, 'upas': 0, 'lg': 1});
+      case '/jn':
+        return _json({'snames': names, 'ignore_rain': [0], 'masop': [0], 'stn_dis': [0], 'maxlen': 32});
+      case '/jp':
+        return _json({'nprogs': pd.length, 'pd': pd});
+      case '/api/log':
+        return _json([{'program': 'Manual', 'station': 2, 'duration': '05:00', 'start': '06:00:00', 'date': q['date']}]);
+      case '/api/v1/config':
+        if (r.method == 'POST') {
+          final doc = jsonDecode(r.body!) as Map<String, dynamic>;
+          final opts = doc['options'] as Map<String, dynamic>?;
+          if (opts != null && opts['wl'] is! int && opts.containsKey('wl')) {
+            return SipResponse(400, jsonEncode({'ok': false, 'errors': ['options.wl: integer required']}));
+          }
+          if (q['dry_run'] == '1') return _json({'ok': true, 'dry_run': true});
+          if (opts != null) options.addAll(opts);
+          if (doc['stations']?['names'] != null) names = List<String>.from(doc['stations']['names']);
+          if (doc['programs'] != null) pd = List<Map<String, dynamic>>.from(doc['programs']);
+          return _json({'ok': true, 'applied': [], 'config': _config()});
+        }
+        return _json(_config());
+      case '/cv':
+        if (q['en'] != null) en = int.parse(q['en']!);
+        if (q['mm'] != null) mm = int.parse(q['mm']!);
+        if (q['rd'] != null) rd = int.parse(q['rd']!);
+        return _home;
+      case '/sn':
+        return mm == 1 ? _home : const SipResponse(200, 'Manual mode not active.');
+      case '/cp':
+        final v = jsonDecode(q['v']!) as Map<String, dynamic>;
+        if (v['type'] == 'interval') {
+          v['day_mask'] = (devt ~/ 86400 + (v['day_mask'] as int)) % (v['interval_base_day'] as int);
+        }
+        final pid = int.parse(q['pid']!);
+        pid == -1 ? pd.add(v) : pd[pid] = v;
+        return const SipResponse(303, '', location: '/vp');
+      case '/dp':
+        pd.removeAt(int.parse(q['pid']!));
+        return const SipResponse(303, '', location: '/vp');
+      case '/cr':
+      case '/rp':
+      case '/ep':
+      case '/cl':
+        return _home;
+      case '/sp':
+        return _json({'result': q['pw'] == passphrase ? 1 : 2});
+    }
+    return const SipResponse(404, 'not found');
+  }
+
+  Map<String, dynamic> _config() => {
+        'format': 'sip-config', 'version': 1, 'exported_at': devt, 'dse': devt ~/ 86400,
+        'device': {'id': 'abc123', 'name': options['name']},
+        'options': options,
+        'stations': {'names': names, 'ir': [0], 'iw': [0], 'mo': [0], 'show': [255]},
+        'programs': pd,
+      };
+}

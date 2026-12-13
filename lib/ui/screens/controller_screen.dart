@@ -1,0 +1,202 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/model/device_profile.dart';
+import '../../core/storage/config_store.dart';
+import '../../core/transport/transport.dart';
+import '../../state/controller_session.dart';
+import '../../state/devices_model.dart';
+import '../tabs/log_tab.dart';
+import '../tabs/programs_tab.dart';
+import '../tabs/run_once_tab.dart';
+import '../tabs/settings_tab.dart';
+import '../tabs/status_tab.dart';
+import '../util.dart';
+
+class ControllerScreen extends StatelessWidget {
+  const ControllerScreen({super.key, required this.profile, required this.kind});
+
+  final DeviceProfile profile;
+  final TransportKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final devices = context.read<DevicesModel>();
+    return ChangeNotifierProvider(
+      create: (_) => ControllerSession(
+        profile: profile,
+        kind: kind,
+        devices: devices,
+        configs: devices.configs,
+      )..connect(),
+      child: const _ControllerView(),
+    );
+  }
+}
+
+class _ControllerView extends StatefulWidget {
+  const _ControllerView();
+
+  @override
+  State<_ControllerView> createState() => _ControllerViewState();
+}
+
+class _ControllerViewState extends State<_ControllerView> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final s = context.watch<ControllerSession>();
+    final linkIcon = s.kind == TransportKind.wifi ? Icons.wifi : Icons.bluetooth_connected;
+
+    Widget body;
+    switch (s.state) {
+      case SessionState.connecting:
+        body = _Connecting(session: s);
+      case SessionState.failed:
+        body = _Failed(session: s);
+      case SessionState.connected:
+      case SessionState.disconnected:
+        body = Column(children: [
+          if (s.state == SessionState.disconnected)
+            MaterialBanner(
+              content: Text(l.disconnected),
+              leading: const Icon(Icons.link_off),
+              actions: [TextButton(onPressed: s.connect, child: Text(l.reconnect))],
+            ),
+          if (!s.hasBridge && _tab == 4)
+            MaterialBanner(content: Text(l.noBridgeWarning), actions: const [SizedBox.shrink()]),
+          Expanded(
+            child: IndexedStack(index: _tab, children: const [
+              StatusTab(),
+              ProgramsTab(),
+              RunOnceTab(),
+              LogTab(),
+              SettingsTab(),
+            ]),
+          ),
+        ]);
+    }
+
+    final connected = s.state == SessionState.connected || s.state == SessionState.disconnected;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s.profile.name),
+        actions: [
+          if (s.busy)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Icon(s.state == SessionState.connected ? linkIcon : Icons.link_off),
+          ),
+        ],
+      ),
+      body: body,
+      bottomNavigationBar: connected
+          ? NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: (i) => setState(() => _tab = i),
+              destinations: [
+                NavigationDestination(icon: const Icon(Icons.water_drop_outlined), label: l.tabStatus),
+                NavigationDestination(icon: const Icon(Icons.calendar_month_outlined), label: l.tabPrograms),
+                NavigationDestination(icon: const Icon(Icons.play_circle_outline), label: l.tabRunOnce),
+                NavigationDestination(icon: const Icon(Icons.history), label: l.tabLog),
+                NavigationDestination(icon: const Icon(Icons.settings_outlined), label: l.tabSettings),
+              ],
+            )
+          : null,
+    );
+  }
+}
+
+class _Connecting extends StatelessWidget {
+  const _Connecting({required this.session});
+  final ControllerSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final p = session.profile;
+    final text = session.kind == TransportKind.wifi
+        ? (p.ssid.isEmpty ? l.connecting : l.connectingWifi(p.ssid))
+        : l.connectingBle(p.bleName);
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const CircularProgressIndicator(),
+        const SizedBox(height: 24),
+        Text(text, textAlign: TextAlign.center),
+      ]),
+    );
+  }
+}
+
+class _Failed extends StatefulWidget {
+  const _Failed({required this.session});
+  final ControllerSession session;
+
+  @override
+  State<_Failed> createState() => _FailedState();
+}
+
+class _FailedState extends State<_Failed> {
+  final _pw = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final s = widget.session;
+    return FutureBuilder(
+      future: s.configs.load(s.profile.key),
+      builder: (context, snap) => ListView(padding: const EdgeInsets.all(24), children: [
+        Icon(Icons.cloud_off, size: 64, color: Theme.of(context).colorScheme.error),
+        const SizedBox(height: 16),
+        Text(l.connectionFailed, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(errorText(l, s.error), textAlign: TextAlign.center),
+        const SizedBox(height: 24),
+        if (s.needsPassphrase) ...[
+          TextField(
+            controller: _pw,
+            obscureText: true,
+            decoration: InputDecoration(labelText: l.enterPassphrase, border: const OutlineInputBorder()),
+            onSubmitted: s.setPassphrase,
+          ),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: () => s.setPassphrase(_pw.text), child: Text(l.ok)),
+        ] else
+          FilledButton.icon(onPressed: s.connect, icon: const Icon(Icons.refresh), label: Text(l.retry)),
+        if (snap.data != null) ...[
+          const SizedBox(height: 32),
+          _OfflineCopy(snapshotDate: snap.data!.raw['cached_at'] as String?, onExport: () async {
+            final f = await ConfigStore().exportFile(snap.data!);
+            if (context.mounted) await shareFile(context, f);
+          }),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Even without a connection, the last configuration copy can be exported.
+class _OfflineCopy extends StatelessWidget {
+  const _OfflineCopy({required this.snapshotDate, required this.onExport});
+  final String? snapshotDate;
+  final VoidCallback onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.save_alt),
+        title: Text(l.exportConfig),
+        subtitle: Text(l.lastBackup((snapshotDate ?? '').replaceFirst('T', ' ').split('.').first)),
+        onTap: onExport,
+      ),
+    );
+  }
+}

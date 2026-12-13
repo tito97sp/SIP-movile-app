@@ -1,0 +1,512 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'SIP Irrigation';
+
+  @override
+  String get controllers => 'Controllers';
+
+  @override
+  String get noControllers =>
+      'No controllers yet. Scan the QR label inside the controller box to add one.';
+
+  @override
+  String get addController => 'Add controller';
+
+  @override
+  String get scanQr => 'Scan QR label';
+
+  @override
+  String get enterManually => 'Enter manually';
+
+  @override
+  String get scanHint =>
+      'Point the camera at the QR label printed from SIP (Plugins › Mobile App Bridge).';
+
+  @override
+  String get notSipQr => 'This QR code is not a SIP controller label.';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get bluetoothName => 'Bluetooth name';
+
+  @override
+  String get pairingPin => 'Pairing PIN';
+
+  @override
+  String get hotspotSsid => 'Wi-Fi network (SSID)';
+
+  @override
+  String get hotspotPassword => 'Wi-Fi password';
+
+  @override
+  String get ipAddress => 'IP address';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String get passphrase => 'SIP passphrase';
+
+  @override
+  String get passphraseHint =>
+      'Only needed if the passphrase is enabled in SIP';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String deleteControllerQ(String name) {
+    return 'Remove \"$name\" from this phone?';
+  }
+
+  @override
+  String get connectVia => 'Connect via';
+
+  @override
+  String get wifi => 'Wi-Fi';
+
+  @override
+  String get bluetooth => 'Bluetooth';
+
+  @override
+  String get wifiNotConfigured => 'No Wi-Fi details';
+
+  @override
+  String get bleNotConfigured => 'No Bluetooth details';
+
+  @override
+  String lastUsedVia(String link) {
+    return 'Last connected via $link';
+  }
+
+  @override
+  String get connecting => 'Connecting…';
+
+  @override
+  String connectingWifi(String ssid) {
+    return 'Joining Wi-Fi $ssid…';
+  }
+
+  @override
+  String connectingBle(String name) {
+    return 'Looking for $name via Bluetooth…';
+  }
+
+  @override
+  String get connectionFailed => 'Could not connect';
+
+  @override
+  String get disconnected => 'Connection lost';
+
+  @override
+  String get reconnect => 'Reconnect';
+
+  @override
+  String get errUnreachable =>
+      'The controller does not answer. Are you close to it and is it powered on?';
+
+  @override
+  String get errTimeout => 'The controller took too long to answer.';
+
+  @override
+  String get errBluetoothOff => 'Turn on Bluetooth and try again.';
+
+  @override
+  String get errDeviceNotFound =>
+      'Controller not found nearby. Move closer and try again.';
+
+  @override
+  String get errBadPin => 'Wrong pairing PIN. Scan the QR label again.';
+
+  @override
+  String get errPinLocked =>
+      'Too many wrong PINs. Wait a minute and try again.';
+
+  @override
+  String errProtocol(String detail) {
+    return 'Unexpected answer from the controller ($detail). Is the Mobile App Bridge plugin installed and up to date?';
+  }
+
+  @override
+  String get errPermission =>
+      'Permission denied. Allow Bluetooth and Location for this app in the phone settings.';
+
+  @override
+  String get errAuth => 'The SIP passphrase is missing or wrong.';
+
+  @override
+  String errGeneric(String detail) {
+    return 'Error: $detail';
+  }
+
+  @override
+  String get enterPassphrase => 'Enter the SIP passphrase';
+
+  @override
+  String get noBridgeWarning =>
+      'Mobile App Bridge plugin not found on the controller: backups and settings editing are unavailable.';
+
+  @override
+  String get tabStatus => 'Status';
+
+  @override
+  String get tabPrograms => 'Programs';
+
+  @override
+  String get tabRunOnce => 'Run once';
+
+  @override
+  String get tabLog => 'Log';
+
+  @override
+  String get tabSettings => 'Settings';
+
+  @override
+  String get systemEnabled => 'System enabled';
+
+  @override
+  String get systemOffWarn => 'The system is off: no program will run.';
+
+  @override
+  String get stopAll => 'Stop all';
+
+  @override
+  String get stopAllQ => 'Stop all running stations?';
+
+  @override
+  String get rainDelay => 'Rain delay';
+
+  @override
+  String rainDelayActive(String time) {
+    return 'Rain delay: $time left';
+  }
+
+  @override
+  String get rainSensed => 'Rain sensed';
+
+  @override
+  String get setRainDelay => 'Set rain delay';
+
+  @override
+  String get hoursLabel => 'Hours';
+
+  @override
+  String get cancelRainDelay => 'Cancel rain delay';
+
+  @override
+  String get waterLevel => 'Water level';
+
+  @override
+  String get manualMode => 'Manual mode';
+
+  @override
+  String get manualModeHint => 'Turn on to start and stop stations by hand.';
+
+  @override
+  String get stationOn => 'Running';
+
+  @override
+  String get stationWaiting => 'Waiting';
+
+  @override
+  String get stationOff => 'Off';
+
+  @override
+  String get stationDisabled => 'Disabled';
+
+  @override
+  String get master => 'Master';
+
+  @override
+  String remaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String startStation(String name) {
+    return 'Start $name';
+  }
+
+  @override
+  String get minutesLabel => 'Minutes';
+
+  @override
+  String get untilStopped => 'Until stopped';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get deviceTime => 'Controller time';
+
+  @override
+  String get cpuTemp => 'CPU';
+
+  @override
+  String get noPrograms => 'No programs yet.';
+
+  @override
+  String get newProgram => 'New program';
+
+  @override
+  String get runNow => 'Run now';
+
+  @override
+  String runNowQ(String name) {
+    return 'Run \"$name\" now? Running stations will stop.';
+  }
+
+  @override
+  String deleteProgramQ(String name) {
+    return 'Delete program \"$name\"?';
+  }
+
+  @override
+  String programUnnamed(String n) {
+    return 'Program $n';
+  }
+
+  @override
+  String get enabled => 'Enabled';
+
+  @override
+  String get schedule => 'Days';
+
+  @override
+  String get weekly => 'Weekdays';
+
+  @override
+  String get interval => 'Every N days';
+
+  @override
+  String get restriction => 'Restriction';
+
+  @override
+  String get noRestriction => 'None';
+
+  @override
+  String get evenDays => 'Even days';
+
+  @override
+  String get oddDays => 'Odd days';
+
+  @override
+  String everyNDays(String n) {
+    return 'Every $n days';
+  }
+
+  @override
+  String get startsIn => 'Next run in (days)';
+
+  @override
+  String get intervalDays => 'Interval (days)';
+
+  @override
+  String get startTime => 'Start time';
+
+  @override
+  String get repeat => 'Repeat during the day';
+
+  @override
+  String get repeatEvery => 'Every (minutes)';
+
+  @override
+  String get endTime => 'End time';
+
+  @override
+  String get stations => 'Stations';
+
+  @override
+  String get durationEach => 'Duration of each station (minutes)';
+
+  @override
+  String get daysShort => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
+
+  @override
+  String get errEndBeforeStart => 'End time must be later than start time.';
+
+  @override
+  String get errNoStations => 'Select at least one station.';
+
+  @override
+  String get errBadInterval => 'The interval must be at least 1 day.';
+
+  @override
+  String get errNoDays => 'Select at least one day.';
+
+  @override
+  String get errNoDuration => 'Set a duration.';
+
+  @override
+  String summaryAt(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String summaryRepeat(String start, String end, String n) {
+    return '$start–$end every $n min';
+  }
+
+  @override
+  String get runOnceHint =>
+      'Set the minutes each station should water now. Stations run in sequence.';
+
+  @override
+  String get runOnceStart => 'Start watering';
+
+  @override
+  String get runOnceStarted => 'Watering started';
+
+  @override
+  String get runOnceEmpty => 'Set a duration for at least one station.';
+
+  @override
+  String get noLogEntries => 'No watering recorded on this day.';
+
+  @override
+  String get clearLog => 'Clear log';
+
+  @override
+  String get clearLogQ => 'Delete the whole watering log?';
+
+  @override
+  String get controllerSection => 'Controller';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get sequential => 'Sequential';
+
+  @override
+  String get sequentialHint => 'One station at a time';
+
+  @override
+  String get stationDelay => 'Delay between stations (s)';
+
+  @override
+  String get masterStation => 'Master station';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get masterOnDelay => 'Master on delay (s)';
+
+  @override
+  String get masterOffDelay => 'Master off delay (s)';
+
+  @override
+  String get useRainSensor => 'Use rain sensor';
+
+  @override
+  String get rainSensorNO => 'Sensor normally open';
+
+  @override
+  String get individualDurations => 'Individual duration per station';
+
+  @override
+  String get logging => 'Keep watering log';
+
+  @override
+  String get expansionBoards => 'Expansion boards (8 stations each)';
+
+  @override
+  String get stationsSection => 'Stations';
+
+  @override
+  String get ignoreRain => 'Ignore rain';
+
+  @override
+  String get usesMaster => 'Uses master';
+
+  @override
+  String get backupSection => 'Configuration backup';
+
+  @override
+  String lastBackup(String date) {
+    return 'Copy saved on this phone: $date';
+  }
+
+  @override
+  String get noBackup => 'No copy saved on this phone yet';
+
+  @override
+  String get exportConfig => 'Export configuration file';
+
+  @override
+  String get applyConfig => 'Apply configuration file…';
+
+  @override
+  String applyConfigQ(String name) {
+    return 'Replace the options, stations and programs of \"$name\" with the ones in this file?';
+  }
+
+  @override
+  String get configApplied => 'Configuration applied';
+
+  @override
+  String get invalidConfigFile => 'This is not a SIP configuration file.';
+
+  @override
+  String otherController(String name) {
+    return 'The file comes from another controller ($name).';
+  }
+
+  @override
+  String get securitySection => 'Security';
+
+  @override
+  String get changePassphrase => 'Change SIP passphrase';
+
+  @override
+  String get currentPassphrase => 'Current passphrase';
+
+  @override
+  String get newPassphrase => 'New passphrase';
+
+  @override
+  String get requirePassphrase => 'Require passphrase';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get connectionSection => 'Connection';
+
+  @override
+  String get firmware => 'SIP version';
+}

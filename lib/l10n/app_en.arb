@@ -1,0 +1,287 @@
+{
+  "@@locale": "en",
+  "appTitle": "SIP Irrigation",
+  "controllers": "Controllers",
+  "noControllers": "No controllers yet. Scan the QR label inside the controller box to add one.",
+  "addController": "Add controller",
+  "scanQr": "Scan QR label",
+  "enterManually": "Enter manually",
+  "scanHint": "Point the camera at the QR label printed from SIP (Plugins › Mobile App Bridge).",
+  "notSipQr": "This QR code is not a SIP controller label.",
+  "name": "Name",
+  "bluetoothName": "Bluetooth name",
+  "pairingPin": "Pairing PIN",
+  "hotspotSsid": "Wi-Fi network (SSID)",
+  "hotspotPassword": "Wi-Fi password",
+  "ipAddress": "IP address",
+  "port": "Port",
+  "passphrase": "SIP passphrase",
+  "passphraseHint": "Only needed if the passphrase is enabled in SIP",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "retry": "Retry",
+  "ok": "OK",
+  "required": "Required",
+  "deleteControllerQ": "Remove \"{name}\" from this phone?",
+  "@deleteControllerQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectVia": "Connect via",
+  "wifi": "Wi-Fi",
+  "bluetooth": "Bluetooth",
+  "wifiNotConfigured": "No Wi-Fi details",
+  "bleNotConfigured": "No Bluetooth details",
+  "lastUsedVia": "Last connected via {link}",
+  "@lastUsedVia": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "connecting": "Connecting…",
+  "connectingWifi": "Joining Wi-Fi {ssid}…",
+  "@connectingWifi": {
+    "placeholders": {
+      "ssid": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingBle": "Looking for {name} via Bluetooth…",
+  "@connectingBle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionFailed": "Could not connect",
+  "disconnected": "Connection lost",
+  "reconnect": "Reconnect",
+  "errUnreachable": "The controller does not answer. Are you close to it and is it powered on?",
+  "errTimeout": "The controller took too long to answer.",
+  "errBluetoothOff": "Turn on Bluetooth and try again.",
+  "errDeviceNotFound": "Controller not found nearby. Move closer and try again.",
+  "errBadPin": "Wrong pairing PIN. Scan the QR label again.",
+  "errPinLocked": "Too many wrong PINs. Wait a minute and try again.",
+  "errProtocol": "Unexpected answer from the controller ({detail}). Is the Mobile App Bridge plugin installed and up to date?",
+  "@errProtocol": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errPermission": "Permission denied. Allow Bluetooth and Location for this app in the phone settings.",
+  "errAuth": "The SIP passphrase is missing or wrong.",
+  "errGeneric": "Error: {detail}",
+  "@errGeneric": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "enterPassphrase": "Enter the SIP passphrase",
+  "noBridgeWarning": "Mobile App Bridge plugin not found on the controller: backups and settings editing are unavailable.",
+  "tabStatus": "Status",
+  "tabPrograms": "Programs",
+  "tabRunOnce": "Run once",
+  "tabLog": "Log",
+  "tabSettings": "Settings",
+  "systemEnabled": "System enabled",
+  "systemOffWarn": "The system is off: no program will run.",
+  "stopAll": "Stop all",
+  "stopAllQ": "Stop all running stations?",
+  "rainDelay": "Rain delay",
+  "rainDelayActive": "Rain delay: {time} left",
+  "@rainDelayActive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rainSensed": "Rain sensed",
+  "setRainDelay": "Set rain delay",
+  "hoursLabel": "Hours",
+  "cancelRainDelay": "Cancel rain delay",
+  "waterLevel": "Water level",
+  "manualMode": "Manual mode",
+  "manualModeHint": "Turn on to start and stop stations by hand.",
+  "stationOn": "Running",
+  "stationWaiting": "Waiting",
+  "stationOff": "Off",
+  "stationDisabled": "Disabled",
+  "master": "Master",
+  "remaining": "{time} left",
+  "@remaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startStation": "Start {name}",
+  "@startStation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesLabel": "Minutes",
+  "untilStopped": "Until stopped",
+  "start": "Start",
+  "stop": "Stop",
+  "deviceTime": "Controller time",
+  "cpuTemp": "CPU",
+  "noPrograms": "No programs yet.",
+  "newProgram": "New program",
+  "runNow": "Run now",
+  "runNowQ": "Run \"{name}\" now? Running stations will stop.",
+  "@runNowQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProgramQ": "Delete program \"{name}\"?",
+  "@deleteProgramQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "programUnnamed": "Program {n}",
+  "@programUnnamed": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "enabled": "Enabled",
+  "schedule": "Days",
+  "weekly": "Weekdays",
+  "interval": "Every N days",
+  "restriction": "Restriction",
+  "noRestriction": "None",
+  "evenDays": "Even days",
+  "oddDays": "Odd days",
+  "everyNDays": "Every {n} days",
+  "@everyNDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "startsIn": "Next run in (days)",
+  "intervalDays": "Interval (days)",
+  "startTime": "Start time",
+  "repeat": "Repeat during the day",
+  "repeatEvery": "Every (minutes)",
+  "endTime": "End time",
+  "stations": "Stations",
+  "durationEach": "Duration of each station (minutes)",
+  "daysShort": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+  "errEndBeforeStart": "End time must be later than start time.",
+  "errNoStations": "Select at least one station.",
+  "errBadInterval": "The interval must be at least 1 day.",
+  "errNoDays": "Select at least one day.",
+  "errNoDuration": "Set a duration.",
+  "summaryAt": "at {time}",
+  "@summaryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryRepeat": "{start}–{end} every {n} min",
+  "@summaryRepeat": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "runOnceHint": "Set the minutes each station should water now. Stations run in sequence.",
+  "runOnceStart": "Start watering",
+  "runOnceStarted": "Watering started",
+  "runOnceEmpty": "Set a duration for at least one station.",
+  "noLogEntries": "No watering recorded on this day.",
+  "clearLog": "Clear log",
+  "clearLogQ": "Delete the whole watering log?",
+  "controllerSection": "Controller",
+  "location": "Location",
+  "sequential": "Sequential",
+  "sequentialHint": "One station at a time",
+  "stationDelay": "Delay between stations (s)",
+  "masterStation": "Master station",
+  "none": "None",
+  "masterOnDelay": "Master on delay (s)",
+  "masterOffDelay": "Master off delay (s)",
+  "useRainSensor": "Use rain sensor",
+  "rainSensorNO": "Sensor normally open",
+  "individualDurations": "Individual duration per station",
+  "logging": "Keep watering log",
+  "expansionBoards": "Expansion boards (8 stations each)",
+  "stationsSection": "Stations",
+  "ignoreRain": "Ignore rain",
+  "usesMaster": "Uses master",
+  "backupSection": "Configuration backup",
+  "lastBackup": "Copy saved on this phone: {date}",
+  "@lastBackup": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noBackup": "No copy saved on this phone yet",
+  "exportConfig": "Export configuration file",
+  "applyConfig": "Apply configuration file…",
+  "applyConfigQ": "Replace the options, stations and programs of \"{name}\" with the ones in this file?",
+  "@applyConfigQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "configApplied": "Configuration applied",
+  "invalidConfigFile": "This is not a SIP configuration file.",
+  "otherController": "The file comes from another controller ({name}).",
+  "@otherController": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "securitySection": "Security",
+  "changePassphrase": "Change SIP passphrase",
+  "currentPassphrase": "Current passphrase",
+  "newPassphrase": "New passphrase",
+  "requirePassphrase": "Require passphrase",
+  "saved": "Saved",
+  "connectionSection": "Connection",
+  "firmware": "SIP version"
+}
