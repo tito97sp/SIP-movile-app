@@ -76,16 +76,14 @@ the secrets listed in `.github/workflows/build.yml`.
 
 ### Releases and in-app updates (Android)
 
-Push a tag to publish a release:
+To publish a release, raise `version:` in `pubspec.yaml` (for example `1.1.0+1`) and merge into
+`main`. When `main` reaches a version that has no release yet, CI creates the tag `v1.1.0` and the
+release. Pushing a `v*` tag by hand does the same.
 
-```bash
-git tag v1.1.0 && git push origin v1.1.0
-```
-
-CI builds `sip-riego-1.1.0.apk` (version name from the tag) and attaches it to a GitHub release. When the
+CI builds `sip-riego-1.1.0.apk` and attaches it to a GitHub release. When the
 phone has internet, the app checks the latest release at start-up (or *menu › Check for updates*), shows
 a banner and, on *Update now*, downloads the APK, verifies its SHA-256 and opens the Android installer.
-Tags with a suffix (`v1.2.0-beta`) become pre-releases and are not offered.
+Versions with a suffix (`1.2.0-beta`) become pre-releases and are not offered.
 
 Requirements:
 
