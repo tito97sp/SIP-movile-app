@@ -25,6 +25,9 @@ Future<void> loadFonts() async {
         ..addFont(f('Roboto-Medium.ttf'))
         ..addFont(f('Roboto-Bold.ttf')))
       .load();
+  // App font (pubspec asset); flutter test does not load bundled fonts by itself.
+  final manrope = await File('assets/fonts/Manrope-Variable.ttf').readAsBytes();
+  await (FontLoader('Manrope')..addFont(Future.value(ByteData.sublistView(manrope)))).load();
   await (FontLoader('MaterialIcons')..addFont(f('MaterialIcons-Regular.otf'))).load();
 }
 
@@ -62,6 +65,8 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester, Widget home) async {
     await tester.runAsync(loadFonts);
+    debugDisableShadows = false; // soft shadows as on a phone
+    addTearDown(() => debugDisableShadows = true);
     tester.view.physicalSize = const Size(1080, 2280);
     tester.view.devicePixelRatio = 2.625;
     tester.platformDispatcher.localesTestValue = const [Locale('es')];

@@ -12,6 +12,7 @@ import '../tabs/programs_tab.dart';
 import '../tabs/run_once_tab.dart';
 import '../tabs/settings_tab.dart';
 import '../tabs/status_tab.dart';
+import '../theme.dart';
 import '../util.dart';
 
 class ControllerScreen extends StatelessWidget {
@@ -105,22 +106,24 @@ class _ControllerViewState extends State<_ControllerView> {
               child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             ),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Icon(s.state == SessionState.connected ? linkIcon : Icons.link_off),
+            padding: const EdgeInsets.only(right: 16),
+            child: _LinkPill(
+                icon: s.state == SessionState.connected ? linkIcon : Icons.link_off,
+                ok: s.state == SessionState.connected),
           ),
         ],
       ),
       body: body,
       bottomNavigationBar: connected
-          ? NavigationBar(
-              selectedIndex: _tab,
-              onDestinationSelected: (i) => setState(() => _tab = i),
-              destinations: [
-                NavigationDestination(icon: const Icon(Icons.water_drop_outlined), label: l.tabStatus),
-                NavigationDestination(icon: const Icon(Icons.calendar_month_outlined), label: l.tabPrograms),
-                NavigationDestination(icon: const Icon(Icons.play_circle_outline), label: l.tabRunOnce),
-                NavigationDestination(icon: const Icon(Icons.history), label: l.tabLog),
-                NavigationDestination(icon: const Icon(Icons.settings_outlined), label: l.tabSettings),
+          ? FloatingTabBar(
+              index: _tab,
+              onSelected: (i) => setState(() => _tab = i),
+              items: [
+                (Icons.water_drop_outlined, Icons.water_drop_rounded, l.tabStatus),
+                (Icons.calendar_month_outlined, Icons.calendar_month_rounded, l.tabPrograms),
+                (Icons.play_circle_outline_rounded, Icons.play_circle_rounded, l.tabRunOnce),
+                (Icons.history_rounded, Icons.history_rounded, l.tabLog),
+                (Icons.settings_outlined, Icons.settings_rounded, l.tabSettings),
               ],
             )
           : null,
@@ -235,6 +238,28 @@ class _OfflineCopy extends StatelessWidget {
         subtitle: Text(l.lastBackup((snapshotDate ?? '').replaceFirst('T', ' ').split('.').first)),
         onTap: onExport,
       ),
+    );
+  }
+}
+
+/// Small status pill in the app bar: link type, green when connected.
+class _LinkPill extends StatelessWidget {
+  const _LinkPill({required this.icon, required this.ok});
+  final IconData icon;
+  final bool ok;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SipColors.of(context);
+    final c = ok ? p.green : p.danger;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: ok ? p.greenSoft : p.dangerSoft, borderRadius: BorderRadius.circular(99)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+        const SizedBox(width: 6),
+        Icon(icon, size: 16, color: c),
+      ]),
     );
   }
 }

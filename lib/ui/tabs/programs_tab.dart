@@ -5,6 +5,7 @@ import '../../core/model/program.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/controller_session.dart';
 import '../screens/program_editor_screen.dart';
+import '../theme.dart';
 import '../util.dart';
 
 String programTitle(AppLocalizations l, Program p, int index) =>
@@ -52,6 +53,7 @@ class ProgramsTab extends StatelessWidget {
                 final title = programTitle(l, p, i);
                 final theme = Theme.of(c);
                 final cs = theme.colorScheme;
+                final sc = SipColors.of(c);
                 return Card(
                   margin: const EdgeInsets.only(bottom: 10),
                   color: p.enabled ? null : cs.surfaceContainerLowest,
@@ -102,34 +104,44 @@ class ProgramsTab extends StatelessWidget {
                           ],
                         ),
                       ),
-                      OverflowBar(
-                        alignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton.icon(
-                            icon: const Icon(Icons.play_arrow),
-                            label: Text(l.runNow),
-                            onPressed: () async {
-                              if (await confirm(c, l.runNowQ(title), action: l.runNow) && c.mounted) {
-                                await guarded(c, () => s.run((api) => api.runProgram(i)));
-                              }
-                            },
-                          ),
-                          TextButton.icon(
-                            icon: const Icon(Icons.edit),
-                            label: Text(l.edit),
-                            onPressed: () => _edit(c, s, i, p.copy()),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            tooltip: l.delete,
-                            onPressed: () async {
-                              if (await confirm(c, l.deleteProgramQ(title), action: l.delete, danger: true) &&
-                                  c.mounted) {
-                                await guarded(c, () => s.run((api) => api.deleteProgram(i), full: true));
-                              }
-                            },
-                          ),
-                        ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        child: Row(
+                          children: [
+                            _PillAction(
+                              icon: Icons.play_arrow_rounded,
+                              label: l.runNow,
+                              bg: sc.greenSoft,
+                              fg: sc.green,
+                              onTap: () async {
+                                if (await confirm(c, l.runNowQ(title), action: l.runNow) && c.mounted) {
+                                  await guarded(c, () => s.run((api) => api.runProgram(i)));
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            _PillAction(
+                              icon: Icons.edit_rounded,
+                              label: l.edit,
+                              bg: sc.cardAlt,
+                              fg: sc.ink,
+                              onTap: () => _edit(c, s, i, p.copy()),
+                            ),
+                            const Spacer(),
+                            _PillAction(
+                              icon: Icons.delete_outline_rounded,
+                              tooltip: l.delete,
+                              bg: sc.dangerSoft,
+                              fg: sc.danger,
+                              onTap: () async {
+                                if (await confirm(c, l.deleteProgramQ(title), action: l.delete, danger: true) &&
+                                    c.mounted) {
+                                  await guarded(c, () => s.run((api) => api.deleteProgram(i), full: true));
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -156,5 +168,52 @@ class ProgramsTab extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Compact pill button used on program cards (icon only when [label] is null).
+class _PillAction extends StatelessWidget {
+  const _PillAction({
+    required this.icon,
+    this.label,
+    this.tooltip,
+    required this.bg,
+    required this.fg,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String? label;
+  final String? tooltip;
+  final Color bg;
+  final Color fg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = Material(
+      color: bg,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: label == null ? 10 : 14, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 20, color: fg),
+              if (label != null) ...[
+                const SizedBox(width: 6),
+                Text(
+                  label!,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? child : Tooltip(message: tooltip!, child: child);
   }
 }

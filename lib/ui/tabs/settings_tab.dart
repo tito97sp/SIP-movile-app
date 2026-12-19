@@ -8,6 +8,7 @@ import '../../core/transport/transport.dart';
 import '../../state/controller_session.dart';
 import '../screens/options_screen.dart';
 import '../screens/stations_screen.dart';
+import '../theme.dart';
 import '../util.dart';
 
 class SettingsTab extends StatelessWidget {
@@ -18,20 +19,10 @@ class SettingsTab extends StatelessWidget {
     final l = context.l;
     final s = context.watch<ControllerSession>();
     final p = s.profile;
-    final theme = Theme.of(context);
-    Widget header(String t) => Padding(
-      padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
-      child: Text(t, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
-    );
-    // One rounded card per section, rows separated by inset dividers.
-    Widget group(List<Widget> rows) => Card(
-      margin: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[if (i > 0) const Divider(indent: 56), rows[i]],
-        ],
-      ),
-    );
+    final sc = SipColors.of(context);
+    Widget header(String t) => SectionLabel(t);
+    Widget group(List<Widget> rows) => GroupCard(indent: 70, children: rows);
+    Widget badge(IconData icon, Color color) => IconBadge(icon: icon, bg: color, fg: Colors.white, size: 34);
     void open(Widget screen) => Navigator.push(
       context,
       MaterialPageRoute(
@@ -45,18 +36,18 @@ class SettingsTab extends StatelessWidget {
         header(l.controllerSection),
         group([
           ListTile(
-            leading: const Icon(Icons.tune),
+            leading: badge(Icons.tune_rounded, const Color(0xFF8E8E93)),
             title: Text(l.controllerSection),
             subtitle: Text(s.config?.deviceName ?? p.name),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
             enabled: s.hasBridge,
             onTap: () => open(const OptionsScreen()),
           ),
           ListTile(
-            leading: const Icon(Icons.water_drop_outlined),
+            leading: badge(Icons.water_drop_rounded, const Color(0xFF2F8BEA)),
             title: Text(l.stationsSection),
             subtitle: Text('${s.stationCount}'),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
             enabled: s.hasBridge,
             onTap: () => open(const StationsScreen()),
           ),
@@ -68,13 +59,13 @@ class SettingsTab extends StatelessWidget {
             builder: (c, snap) {
               final at = (snap.data?.raw['cached_at'] as String?)?.replaceFirst('T', ' ').split('.').first;
               return ListTile(
-                leading: const Icon(Icons.phone_android),
+                leading: badge(Icons.phone_iphone_rounded, sc.green),
                 title: Text(at == null ? l.noBackup : l.lastBackup(at)),
               );
             },
           ),
           ListTile(
-            leading: const Icon(Icons.ios_share),
+            leading: badge(Icons.ios_share_rounded, const Color(0xFF5E5CE6)),
             title: Text(l.exportConfig),
             enabled: s.config != null,
             onTap: () async {
@@ -83,7 +74,7 @@ class SettingsTab extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.file_open_outlined),
+            leading: badge(Icons.file_open_rounded, const Color(0xFFFF9F0A)),
             title: Text(l.applyConfig),
             enabled: s.hasBridge,
             onTap: () => _applyFile(context, s),
@@ -92,7 +83,7 @@ class SettingsTab extends StatelessWidget {
         header(l.securitySection),
         group([
           ListTile(
-            leading: const Icon(Icons.password),
+            leading: badge(Icons.lock_rounded, const Color(0xFFFF453A)),
             title: Text(l.changePassphrase),
             onTap: () => _changePassphrase(context, s),
           ),
@@ -100,7 +91,10 @@ class SettingsTab extends StatelessWidget {
         header(l.connectionSection),
         group([
           ListTile(
-            leading: Icon(s.kind == TransportKind.wifi ? Icons.wifi : Icons.bluetooth),
+            leading: badge(
+              s.kind == TransportKind.wifi ? Icons.wifi_rounded : Icons.bluetooth_rounded,
+              const Color(0xFF0A84FF),
+            ),
             title: Text(s.kind == TransportKind.wifi ? '${p.ssid} · ${p.ip}:${p.port}' : p.bleName),
             subtitle: Text('${l.firmware}: ${s.options?.firmware ?? '-'}'),
           ),

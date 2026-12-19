@@ -141,7 +141,7 @@ class _DeviceCard extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(Icons.yard_outlined, color: c.onPrimary),
+              child: Icon(Icons.water_drop_rounded, color: c.onPrimary),
             ),
             const SizedBox(width: 14),
             Expanded(

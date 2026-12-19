@@ -15,9 +15,8 @@ class StatusTab extends StatelessWidget {
     final s = context.watch<ControllerSession>();
     final st = s.settings;
     if (st == null) return const Center(child: CircularProgressIndicator());
+    final p = SipColors.of(context);
     final anyRunning = s.stations.any((x) => x.state == StationState.on || x.state == StationState.waiting);
-    final theme = Theme.of(context);
-
     final running = [
       for (final x in s.stations)
         if (x.state == StationState.on) x,
@@ -38,77 +37,91 @@ class StatusTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () => guarded(context, s.refreshStatus),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           _OverviewCard(settings: st, running: running, waiting: waiting, deviceTime: _fmtDeviceTime(st)),
           const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.75,
+          Row(
             children: [
-              _ControlTile(
-                icon: Icons.power_settings_new_rounded,
-                label: l.systemShort,
-                value: st.enabled ? l.stateOn : l.stateOff,
-                active: st.enabled,
-                trailing: Switch(
-                  value: st.enabled,
-                  onChanged: s.busy ? null : (v) => guarded(context, () => s.run((api) => api.setSystemEnabled(v))),
+              Expanded(
+                child: _ControlTile(
+                  icon: Icons.power_settings_new_rounded,
+                  tint: p.green,
+                  label: l.systemShort,
+                  value: st.enabled ? l.stateOn : l.stateOff,
+                  trailing: Switch(
+                    value: st.enabled,
+                    onChanged: s.busy ? null : (v) => guarded(context, () => s.run((api) => api.setSystemEnabled(v))),
+                  ),
                 ),
               ),
-              _ControlTile(
-                icon: Icons.pan_tool_alt_outlined,
-                label: l.manualMode,
-                value: st.manualMode ? l.manualShort : l.autoShort,
-                active: st.manualMode,
-                trailing: Switch(
-                  value: st.manualMode,
-                  onChanged: s.busy ? null : (v) => guarded(context, () => s.run((api) => api.setManualMode(v))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _ControlTile(
+                  icon: Icons.touch_app_rounded,
+                  tint: const Color(0xFF7C5CFF),
+                  label: l.manualMode,
+                  value: st.manualMode ? l.manualShort : l.autoShort,
+                  trailing: Switch(
+                    value: st.manualMode,
+                    onChanged: s.busy ? null : (v) => guarded(context, () => s.run((api) => api.setManualMode(v))),
+                  ),
                 ),
-              ),
-              _ControlTile(
-                icon: Icons.umbrella_rounded,
-                label: l.rainDelay,
-                value: st.rainDelayActive
-                    ? shortDuration(st.rainDelayRemaining)
-                    : (st.rainSensed ? l.rainSensed : l.noneShort),
-                active: st.rainDelayActive,
-                trailing: Icon(st.rainDelayActive ? Icons.close_rounded : Icons.chevron_right_rounded),
-                onTap: s.busy ? null : rainDelayTap,
-              ),
-              _ControlTile(
-                icon: Icons.stop_circle_outlined,
-                label: l.stopAll,
-                value: anyRunning ? l.statusWatering : l.statusIdle,
-                danger: true,
-                active: anyRunning,
-                onTap: !anyRunning || s.busy
-                    ? null
-                    : () async {
-                        if (await confirm(context, l.stopAllQ, action: l.stopAll, danger: true) && context.mounted) {
-                          await guarded(context, () => s.run((api) => api.stopAll()));
-                        }
-                      },
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _ControlTile(
+                  icon: Icons.umbrella_rounded,
+                  tint: p.onWatering,
+                  label: l.rainDelay,
+                  value: st.rainDelayActive
+                      ? shortDuration(st.rainDelayRemaining)
+                      : (st.rainSensed ? l.rainSensed : l.noneShort),
+                  trailing: Icon(st.rainDelayActive ? Icons.close_rounded : Icons.chevron_right_rounded, color: p.ink2),
+                  onTap: s.busy ? null : rainDelayTap,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _ControlTile(
+                  icon: Icons.stop_rounded,
+                  tint: p.danger,
+                  label: l.stopAll,
+                  value: anyRunning ? l.statusWatering : l.statusIdle,
+                  highlight: anyRunning,
+                  onTap: !anyRunning || s.busy
+                      ? null
+                      : () async {
+                          if (await confirm(context, l.stopAllQ, action: l.stopAll, danger: true) && context.mounted) {
+                            await guarded(context, () => s.run((api) => api.stopAll()));
+                          }
+                        },
+                ),
+              ),
+            ],
+          ),
+          SectionLabel(
+            l.stationsHeader,
+            trailing: st.manualMode
+                ? null
+                : Text(
+                    l.autoShort,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.ink2),
+                  ),
+          ),
+          GroupCard(
+            indent: 72,
+            children: [for (final station in s.stations) _StationRow(station: station, manual: st.manualMode)],
+          ),
           if (!st.manualMode)
             Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                l.manualModeHint,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+              child: Text(l.manualModeHint, style: Theme.of(context).textTheme.bodySmall),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-            child: Text(l.stationsHeader, style: theme.textTheme.titleMedium),
-          ),
-          for (final station in s.stations) _StationTile(station: station, manual: st.manualMode),
         ],
       ),
     );
@@ -117,12 +130,12 @@ class StatusTab extends StatelessWidget {
   static String _fmtDeviceTime(ControllerSettings st) {
     final d = st.deviceDateTime;
     String two(int v) => v.toString().padLeft(2, '0');
-    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+    return '${two(d.day)}/${two(d.month)} ${two(d.hour)}:${two(d.minute)}';
   }
 }
 
-class _StationTile extends StatelessWidget {
-  const _StationTile({required this.station, required this.manual});
+class _StationRow extends StatelessWidget {
+  const _StationRow({required this.station, required this.manual});
 
   final StationStatus station;
   final bool manual;
@@ -131,14 +144,12 @@ class _StationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final s = context.read<ControllerSession>();
-    final theme = Theme.of(context);
-    final c = theme.colorScheme;
-    final sc = SipColors.of(context);
+    final p = SipColors.of(context);
     final (bg, fg, label, icon) = switch (station.state) {
-      StationState.on => (sc.watering, sc.onWatering, l.stationOn, Icons.water_drop_rounded),
-      StationState.waiting => (sc.waiting, sc.onWaiting, l.stationWaiting, Icons.hourglass_top_rounded),
-      StationState.off => (c.surfaceContainerHighest, c.onSurfaceVariant, l.stationOff, Icons.water_drop_outlined),
-      StationState.disabled => (c.surfaceContainerHighest, c.outline, l.stationDisabled, Icons.block),
+      StationState.on => (p.watering, p.onWatering, l.stationOn, Icons.water_drop_rounded),
+      StationState.waiting => (p.waiting, p.onWaiting, l.stationWaiting, Icons.hourglass_top_rounded),
+      StationState.off => (p.cardAlt, p.ink2, l.stationOff, Icons.water_drop_outlined),
+      StationState.disabled => (p.cardAlt, p.ink2.withValues(alpha: .6), l.stationDisabled, Icons.block_rounded),
     };
     final details = <String>[
       label,
@@ -147,67 +158,59 @@ class _StationTile extends StatelessWidget {
     ];
     final active = station.state == StationState.on || station.state == StationState.waiting;
     final canToggle = manual && !station.isMaster && station.state != StationState.disabled;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      color: station.state == StationState.on ? sc.watering.withValues(alpha: .45) : null,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: fg),
+    final on = station.state == StationState.on;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      child: Row(
+        children: [
+          IconBadge(icon: icon, bg: bg, fg: fg, size: 42),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  station.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${station.sid + 1} · ${details.join(' · ')}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: active ? fg : p.ink2),
+                ),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${station.sid + 1}. ${station.name}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    details.join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: active ? fg : c.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            if (station.remainingSec > 0)
-              Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Text(
-                  clock(station.remainingSec),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: fg,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+          ),
+          if (station.remainingSec > 0)
+            Padding(
+              padding: const EdgeInsets.only(left: 8, right: 4),
+              child: Text(
+                clock(station.remainingSec),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: fg,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-            if (canToggle) ...[
-              const SizedBox(width: 8),
-              station.state == StationState.on
-                  ? FilledButton.tonalIcon(
-                      onPressed: () => guarded(context, () => s.run((api) => api.setStation(station.sid, false))),
-                      icon: const Icon(Icons.stop_rounded),
-                      label: Text(l.stop),
-                    )
-                  : FilledButton.icon(
-                      onPressed: () => _start(context, s),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text(l.start),
-                    ),
-            ],
+            ),
+          if (canToggle) ...[
+            const SizedBox(width: 8),
+            _RoundButton(
+              icon: on ? Icons.stop_rounded : Icons.play_arrow_rounded,
+              bg: on ? p.dangerSoft : p.greenSoft,
+              fg: on ? p.danger : p.green,
+              tooltip: on ? l.stop : l.start,
+              onTap: on
+                  ? () => guarded(context, () => s.run((api) => api.setStation(station.sid, false)))
+                  : () => _start(context, s),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -216,7 +219,6 @@ class _StationTile extends StatelessWidget {
     final l = context.l;
     final minutes = await showModalBottomSheet<int>(
       context: context,
-      showDragHandle: true,
       builder: (c) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -224,7 +226,7 @@ class _StationTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.startStation(station.name), style: Theme.of(c).textTheme.titleLarge),
+              Text(l.startStation(station.name), style: Theme.of(c).textTheme.headlineSmall),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
@@ -253,6 +255,35 @@ class _StationTile extends StatelessWidget {
   }
 }
 
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.tooltip,
+    required this.onTap,
+  });
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: bg,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(width: 42, height: 42, child: Icon(icon, color: fg, size: 24)),
+      ),
+    ),
+  );
+}
+
 /// Hero card: what the controller is doing right now.
 class _OverviewCard extends StatelessWidget {
   const _OverviewCard({required this.settings, required this.running, required this.waiting, required this.deviceTime});
@@ -265,99 +296,116 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
+    final watering = running.isNotEmpty;
+    final remaining = watering ? running.first.remainingSec : 0;
     final (IconData icon, String title, String subtitle, List<Color> colors) = !settings.enabled
-        ? (
-            Icons.power_off_rounded,
-            l.statusOff,
-            l.systemOffWarn,
-            dark
-                ? [const Color(0xFF5C1E1E), const Color(0xFF3A1414)]
-                : [const Color(0xFFD84343), const Color(0xFFA32222)],
-          )
-        : running.isNotEmpty
+        ? (Icons.power_off_rounded, l.statusOff, l.systemOffWarn, [const Color(0xFFF0626A), const Color(0xFFC8303A)])
+        : watering
         ? (
             Icons.water_drop_rounded,
             l.statusWatering,
-            running.map((x) => x.name).join(', ') +
-                (running.first.remainingSec > 0 ? ' · ${l.remaining(clock(running.first.remainingSec))}' : ''),
-            dark
-                ? [const Color(0xFF1A4A80), const Color(0xFF0F2D52)]
-                : [const Color(0xFF2F8BEA), const Color(0xFF1560B8)],
+            running.map((x) => x.name).join(', '),
+            [const Color(0xFF4FA3FF), const Color(0xFF1B66E0)],
           )
         : settings.rainDelayActive
         ? (
             Icons.umbrella_rounded,
             l.rainDelay,
             l.rainDelayActive(shortDuration(settings.rainDelayRemaining)),
-            dark
-                ? [const Color(0xFF2E3A4A), const Color(0xFF1C2530)]
-                : [const Color(0xFF5B7A99), const Color(0xFF3E5873)],
+            [const Color(0xFF7D93AD), const Color(0xFF4A6180)],
           )
-        : (
-            Icons.eco_rounded,
-            l.statusIdle,
-            l.statusIdleHint,
-            dark
-                ? [const Color(0xFF1F5130), const Color(0xFF12321D)]
-                : [const Color(0xFF2E9D4F), const Color(0xFF1B6B34)],
-          );
+        : (Icons.eco_rounded, l.statusIdle, l.statusIdleHint, [const Color(0xFF35C172), const Color(0xFF15884A)]);
+    final grad = dark ? [for (final c in colors) Color.lerp(c, Colors.black, .35)!] : colors;
 
-    const onHero = Colors.white;
-    final meta = theme.textTheme.bodySmall?.copyWith(color: onHero.withValues(alpha: .85));
+    const white = Colors.white;
+    final soft = white.withValues(alpha: .82);
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
+        boxShadow: [
+          BoxShadow(
+            color: grad.last.withValues(alpha: dark ? 0 : .28),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: onHero.withValues(alpha: .18), shape: BoxShape.circle),
-                child: Icon(icon, color: onHero, size: 26),
+              Icon(icon, color: white, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                deviceTime,
+                style: TextStyle(color: soft, fontSize: 13, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(width: 14),
+              const Spacer(),
+              if (settings.cpuTemp.isNotEmpty)
+                Text(
+                  '${settings.cpuTemp}°${settings.tempUnit}',
+                  style: TextStyle(color: soft, fontSize: 13, fontWeight: FontWeight.w700),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: theme.textTheme.headlineSmall?.copyWith(color: onHero)),
-                    const SizedBox(height: 2),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: white,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1,
+                        height: 1.05,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
                     Text(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: onHero.withValues(alpha: .92)),
+                      style: TextStyle(color: soft, fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _HeroChip(icon: Icons.schedule_rounded, text: deviceTime, style: meta),
-              if (waiting > 0) _HeroChip(icon: Icons.hourglass_top_rounded, text: l.nWaiting(waiting), style: meta),
-              if (settings.cpuTemp.isNotEmpty)
-                _HeroChip(
-                  icon: Icons.thermostat_rounded,
-                  text: '${settings.cpuTemp}°${settings.tempUnit}',
-                  style: meta,
+              if (remaining > 0)
+                Text(
+                  clock(remaining),
+                  style: const TextStyle(
+                    color: white,
+                    fontSize: 40,
+                    fontWeight: FontWeight.w300,
+                    letterSpacing: -1.5,
+                    height: 1,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
                 ),
-              if (settings.rainSensed) _HeroChip(icon: Icons.grain_rounded, text: l.rainSensed, style: meta),
             ],
           ),
+          if (waiting > 0 || settings.rainSensed) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (waiting > 0) _HeroChip(icon: Icons.hourglass_top_rounded, text: l.nWaiting(waiting)),
+                if (settings.rainSensed) _HeroChip(icon: Icons.grain_rounded, text: l.rainSensed),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -365,104 +413,87 @@ class _OverviewCard extends StatelessWidget {
 }
 
 class _HeroChip extends StatelessWidget {
-  const _HeroChip({required this.icon, required this.text, this.style});
+  const _HeroChip({required this.icon, required this.text});
   final IconData icon;
   final String text;
-  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .2), borderRadius: BorderRadius.circular(99)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: style?.color),
+        Icon(icon, size: 14, color: Colors.white),
         const SizedBox(width: 5),
-        Text(text, style: style),
+        Text(
+          text,
+          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+        ),
       ],
     ),
   );
 }
 
-/// Square-ish quick control on the status grid.
+/// Quick control tile: white card, tinted icon badge, label + value, optional switch/chevron.
 class _ControlTile extends StatelessWidget {
   const _ControlTile({
     required this.icon,
+    required this.tint,
     required this.label,
     required this.value,
-    required this.active,
     this.trailing,
     this.onTap,
-    this.danger = false,
+    this.highlight = false,
   });
 
   final IconData icon;
+  final Color tint;
   final String label;
   final String value;
-  final bool active;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final bool danger;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = theme.colorScheme;
-    final Color bg, fg;
-    if (danger) {
-      bg = active ? c.errorContainer : c.surfaceContainerLow;
-      fg = active ? c.onErrorContainer : c.onSurfaceVariant;
-    } else {
-      bg = active ? c.primaryContainer : c.surfaceContainerLow;
-      fg = active ? c.onPrimaryContainer : c.onSurfaceVariant;
-    }
+    final p = SipColors.of(context);
     return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(20),
+      color: highlight ? p.dangerSoft : p.card,
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
-                  Icon(icon, color: danger && active ? c.error : fg),
+                  IconBadge(icon: icon, bg: tint.withValues(alpha: .14), fg: tint, size: 36),
                   const Spacer(),
-                  if (trailing != null)
-                    SizedBox(
-                      height: 32,
-                      child: FittedBox(
-                        child: IconTheme.merge(
-                          data: IconThemeData(color: fg),
-                          child: trailing!,
-                        ),
-                      ),
-                    ),
+                  if (trailing != null) SizedBox(height: 32, child: FittedBox(child: trailing)),
                 ],
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(color: fg.withValues(alpha: .85)),
-                  ),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: active && !danger ? c.onPrimaryContainer : c.onSurface,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 14),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.ink2),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.3,
+                  color: highlight ? p.danger : p.ink,
+                ),
               ),
             ],
           ),
