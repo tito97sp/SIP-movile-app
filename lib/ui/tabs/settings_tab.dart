@@ -36,7 +36,7 @@ class SettingsTab extends StatelessWidget {
         header(l.controllerSection),
         group([
           ListTile(
-            leading: badge(Icons.tune_rounded, const Color(0xFF8E8E93)),
+            leading: badge(Icons.tune_rounded, SipTones.slate),
             title: Text(l.controllerSection),
             subtitle: Text(s.config?.deviceName ?? p.name),
             trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
@@ -44,7 +44,7 @@ class SettingsTab extends StatelessWidget {
             onTap: () => open(const OptionsScreen()),
           ),
           ListTile(
-            leading: badge(Icons.water_drop_rounded, const Color(0xFF2F8BEA)),
+            leading: badge(Icons.water_drop_rounded, SipTones.blue),
             title: Text(l.stationsSection),
             subtitle: Text('${s.stationCount}'),
             trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
@@ -59,13 +59,13 @@ class SettingsTab extends StatelessWidget {
             builder: (c, snap) {
               final at = (snap.data?.raw['cached_at'] as String?)?.replaceFirst('T', ' ').split('.').first;
               return ListTile(
-                leading: badge(Icons.phone_iphone_rounded, sc.green),
+                leading: badge(Icons.phone_iphone_rounded, SipTones.sage),
                 title: Text(at == null ? l.noBackup : l.lastBackup(at)),
               );
             },
           ),
           ListTile(
-            leading: badge(Icons.ios_share_rounded, const Color(0xFF5E5CE6)),
+            leading: badge(Icons.ios_share_rounded, SipTones.plum),
             title: Text(l.exportConfig),
             enabled: s.config != null,
             onTap: () async {
@@ -74,7 +74,7 @@ class SettingsTab extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: badge(Icons.file_open_rounded, const Color(0xFFFF9F0A)),
+            leading: badge(Icons.file_open_rounded, SipTones.sand),
             title: Text(l.applyConfig),
             enabled: s.hasBridge,
             onTap: () => _applyFile(context, s),
@@ -83,7 +83,7 @@ class SettingsTab extends StatelessWidget {
         header(l.securitySection),
         group([
           ListTile(
-            leading: badge(Icons.lock_rounded, const Color(0xFFFF453A)),
+            leading: badge(Icons.lock_rounded, SipTones.clay),
             title: Text(l.changePassphrase),
             onTap: () => _changePassphrase(context, s),
           ),
@@ -93,7 +93,7 @@ class SettingsTab extends StatelessWidget {
           ListTile(
             leading: badge(
               s.kind == TransportKind.wifi ? Icons.wifi_rounded : Icons.bluetooth_rounded,
-              const Color(0xFF0A84FF),
+              SipTones.petrol,
             ),
             title: Text(s.kind == TransportKind.wifi ? '${p.ssid} · ${p.ip}:${p.port}' : p.bleName),
             subtitle: Text('${l.firmware}: ${s.options?.firmware ?? '-'}'),

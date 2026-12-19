@@ -251,10 +251,10 @@ class _LinkPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = SipColors.of(context);
-    final c = ok ? p.green : p.danger;
+    final c = ok ? p.accent : p.danger;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: ok ? p.greenSoft : p.dangerSoft, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: ok ? p.accentSoft : p.dangerSoft, borderRadius: BorderRadius.circular(99)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
         const SizedBox(width: 6),

@@ -9,6 +9,23 @@ import 'package:material_ui/material_ui.dart';
 
 const sipFont = 'Manrope';
 
+/// Muted accent tones for icons and hero gradients (same in light and dark).
+abstract final class SipTones {
+  static const slate = Color(0xFF8A8F96);
+  static const petrol = Color(0xFF4E7F8E);
+  static const blue = Color(0xFF6B8FB3);
+  static const sage = Color(0xFF7E9A88);
+  static const plum = Color(0xFF8E7BA3);
+  static const sand = Color(0xFFC29B62);
+  static const clay = Color(0xFFC26F62);
+
+  // Hero card gradients (top-left → bottom-right).
+  static const heroIdle = [Color(0xFF6F8F96), Color(0xFF4A6A73)];
+  static const heroWatering = [Color(0xFF6D93B8), Color(0xFF46698D)];
+  static const heroRain = [Color(0xFF8A9099), Color(0xFF616872)];
+  static const heroOff = [Color(0xFFC08378), Color(0xFF94584F)];
+}
+
 /// Palette and semantic colours, one set per brightness.
 @immutable
 class SipColors extends ThemeExtension<SipColors> {
@@ -19,8 +36,8 @@ class SipColors extends ThemeExtension<SipColors> {
     required this.ink,
     required this.ink2,
     required this.line,
-    required this.green,
-    required this.greenSoft,
+    required this.accent,
+    required this.accentSoft,
     required this.watering,
     required this.onWatering,
     required this.waiting,
@@ -36,8 +53,8 @@ class SipColors extends ThemeExtension<SipColors> {
   final Color ink;
   final Color ink2;
   final Color line;
-  final Color green;
-  final Color greenSoft;
+  final Color accent;
+  final Color accentSoft;
   final Color watering;
   final Color onWatering;
   final Color waiting;
@@ -46,39 +63,40 @@ class SipColors extends ThemeExtension<SipColors> {
   final Color dangerSoft;
   final Color shadow;
 
+  // Calm, desaturated palette: warm paper background, petrol-blue accent, sand and clay tones.
   static const light = SipColors(
-    background: Color(0xFFF2F4F1),
+    background: Color(0xFFF5F3EF),
     card: Color(0xFFFFFFFF),
-    cardAlt: Color(0xFFEDF0EC),
-    ink: Color(0xFF111814),
-    ink2: Color(0xFF6B746E),
-    line: Color(0xFFE6EAE5),
-    green: Color(0xFF1E9E55),
-    greenSoft: Color(0xFFDDF3E4),
-    watering: Color(0xFFDCEBFF),
-    onWatering: Color(0xFF1668D9),
-    waiting: Color(0xFFFFF0D1),
-    onWaiting: Color(0xFFA06300),
-    danger: Color(0xFFE5484D),
-    dangerSoft: Color(0xFFFDE7E7),
-    shadow: Color(0x140F2A18),
+    cardAlt: Color(0xFFEEEBE5),
+    ink: Color(0xFF1E2226),
+    ink2: Color(0xFF7B7F84),
+    line: Color(0xFFE9E5DE),
+    accent: Color(0xFF3F6E7D),
+    accentSoft: Color(0xFFE2ECEE),
+    watering: Color(0xFFE3ECF4),
+    onWatering: Color(0xFF41698F),
+    waiting: Color(0xFFF3EBDD),
+    onWaiting: Color(0xFF94703F),
+    danger: Color(0xFFB8574C),
+    dangerSoft: Color(0xFFF5E5E1),
+    shadow: Color(0x121E2226),
   );
 
   static const dark = SipColors(
-    background: Color(0xFF0B0F0C),
-    card: Color(0xFF161B17),
-    cardAlt: Color(0xFF1F2620),
-    ink: Color(0xFFF1F5F2),
-    ink2: Color(0xFF9AA59D),
-    line: Color(0xFF252D27),
-    green: Color(0xFF34C26F),
-    greenSoft: Color(0xFF173522),
-    watering: Color(0xFF14304F),
-    onWatering: Color(0xFF8CC0FF),
-    waiting: Color(0xFF3B2C0E),
-    onWaiting: Color(0xFFFFC966),
-    danger: Color(0xFFFF6369),
-    dangerSoft: Color(0xFF3A1A1B),
+    background: Color(0xFF121416),
+    card: Color(0xFF1B1E21),
+    cardAlt: Color(0xFF25292D),
+    ink: Color(0xFFECEAE6),
+    ink2: Color(0xFF9A9EA3),
+    line: Color(0xFF2A2E32),
+    accent: Color(0xFF7FAAB8),
+    accentSoft: Color(0xFF1F3238),
+    watering: Color(0xFF1E2D3B),
+    onWatering: Color(0xFF9DBDDB),
+    waiting: Color(0xFF332A1D),
+    onWaiting: Color(0xFFD9B98A),
+    danger: Color(0xFFD98378),
+    dangerSoft: Color(0xFF3A2422),
     shadow: Color(0x00000000),
   );
 
@@ -97,15 +115,15 @@ class SipColors extends ThemeExtension<SipColors> {
 ThemeData buildSipTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final p = dark ? SipColors.dark : SipColors.light;
-  final onGreenSoft = dark ? const Color(0xFFB7F0CB) : const Color(0xFF0E5A2E);
+  final onAccentSoft = dark ? const Color(0xFFCFE3E8) : const Color(0xFF26505C);
 
-  final scheme = ColorScheme.fromSeed(seedColor: p.green, brightness: brightness).copyWith(
-    primary: p.green,
+  final scheme = ColorScheme.fromSeed(seedColor: p.accent, brightness: brightness).copyWith(
+    primary: p.accent,
     onPrimary: Colors.white,
-    primaryContainer: p.greenSoft,
-    onPrimaryContainer: onGreenSoft,
-    secondaryContainer: p.greenSoft,
-    onSecondaryContainer: onGreenSoft,
+    primaryContainer: p.accentSoft,
+    onPrimaryContainer: onAccentSoft,
+    secondaryContainer: p.accentSoft,
+    onSecondaryContainer: onAccentSoft,
     error: p.danger,
     errorContainer: p.dangerSoft,
     surface: p.background,
@@ -186,7 +204,7 @@ ThemeData buildSipTheme(Brightness brightness) {
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       trackColor: WidgetStateProperty.resolveWith((s) {
         if (s.contains(WidgetState.disabled)) return p.cardAlt;
-        return s.contains(WidgetState.selected) ? p.green : (dark ? const Color(0xFF39413B) : const Color(0xFFDDE2DC));
+        return s.contains(WidgetState.selected) ? p.accent : (dark ? const Color(0xFF39413B) : const Color(0xFFDDE2DC));
       }),
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
@@ -211,7 +229,7 @@ ThemeData buildSipTheme(Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         shape: pill,
-        foregroundColor: WidgetStatePropertyAll(p.green),
+        foregroundColor: WidgetStatePropertyAll(p.accent),
         textStyle: WidgetStatePropertyAll(f(15, FontWeight.w700)),
       ),
     ),
@@ -230,8 +248,8 @@ ThemeData buildSipTheme(Brightness brightness) {
       shape: const StadiumBorder(),
       side: BorderSide.none,
       backgroundColor: p.cardAlt,
-      selectedColor: p.green.withValues(alpha: dark ? .45 : .30),
-      checkmarkColor: p.green,
+      selectedColor: p.accent.withValues(alpha: dark ? .45 : .30),
+      checkmarkColor: p.accent,
       showCheckmark: false,
       labelStyle: f(14, FontWeight.w700, p.ink),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -252,20 +270,20 @@ ThemeData buildSipTheme(Brightness brightness) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       side: BorderSide(color: p.ink2, width: 1.5),
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? p.green : Colors.transparent,
+        (s) => s.contains(WidgetState.selected) ? p.accent : Colors.transparent,
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: p.card,
-      floatingLabelStyle: f(14, FontWeight.w700, p.green),
+      floatingLabelStyle: f(14, FontWeight.w700, p.accent),
       labelStyle: f(15, FontWeight.w500, p.ink2),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: p.green, width: 2),
+        borderSide: BorderSide(color: p.accent, width: 2),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
@@ -294,7 +312,7 @@ ThemeData buildSipTheme(Brightness brightness) {
       shadowColor: Colors.black26,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: p.green),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: p.accent),
     // iOS-style slide transitions everywhere (swipe back on iPhone).
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {

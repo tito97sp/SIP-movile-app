@@ -111,8 +111,8 @@ class ProgramsTab extends StatelessWidget {
                             _PillAction(
                               icon: Icons.play_arrow_rounded,
                               label: l.runNow,
-                              bg: sc.greenSoft,
-                              fg: sc.green,
+                              bg: sc.accentSoft,
+                              fg: sc.accent,
                               onTap: () async {
                                 if (await confirm(c, l.runNowQ(title), action: l.runNow) && c.mounted) {
                                   await guarded(c, () => s.run((api) => api.runProgram(i)));

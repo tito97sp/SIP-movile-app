@@ -46,7 +46,7 @@ class StatusTab extends StatelessWidget {
               Expanded(
                 child: _ControlTile(
                   icon: Icons.power_settings_new_rounded,
-                  tint: p.green,
+                  tint: p.accent,
                   label: l.systemShort,
                   value: st.enabled ? l.stateOn : l.stateOff,
                   trailing: Switch(
@@ -59,7 +59,7 @@ class StatusTab extends StatelessWidget {
               Expanded(
                 child: _ControlTile(
                   icon: Icons.touch_app_rounded,
-                  tint: const Color(0xFF7C5CFF),
+                  tint: SipTones.plum,
                   label: l.manualMode,
                   value: st.manualMode ? l.manualShort : l.autoShort,
                   trailing: Switch(
@@ -202,8 +202,8 @@ class _StationRow extends StatelessWidget {
             const SizedBox(width: 8),
             _RoundButton(
               icon: on ? Icons.stop_rounded : Icons.play_arrow_rounded,
-              bg: on ? p.dangerSoft : p.greenSoft,
-              fg: on ? p.danger : p.green,
+              bg: on ? p.dangerSoft : p.accentSoft,
+              fg: on ? p.danger : p.accent,
               tooltip: on ? l.stop : l.start,
               onTap: on
                   ? () => guarded(context, () => s.run((api) => api.setStation(station.sid, false)))
@@ -301,22 +301,22 @@ class _OverviewCard extends StatelessWidget {
     final watering = running.isNotEmpty;
     final remaining = watering ? running.first.remainingSec : 0;
     final (IconData icon, String title, String subtitle, List<Color> colors) = !settings.enabled
-        ? (Icons.power_off_rounded, l.statusOff, l.systemOffWarn, [const Color(0xFFF0626A), const Color(0xFFC8303A)])
+        ? (Icons.power_off_rounded, l.statusOff, l.systemOffWarn, SipTones.heroOff)
         : watering
         ? (
             Icons.water_drop_rounded,
             l.statusWatering,
             running.map((x) => x.name).join(', '),
-            [const Color(0xFF4FA3FF), const Color(0xFF1B66E0)],
+            SipTones.heroWatering,
           )
         : settings.rainDelayActive
         ? (
             Icons.umbrella_rounded,
             l.rainDelay,
             l.rainDelayActive(shortDuration(settings.rainDelayRemaining)),
-            [const Color(0xFF7D93AD), const Color(0xFF4A6180)],
+            SipTones.heroRain,
           )
-        : (Icons.eco_rounded, l.statusIdle, l.statusIdleHint, [const Color(0xFF35C172), const Color(0xFF15884A)]);
+        : (Icons.spa_outlined, l.statusIdle, l.statusIdleHint, SipTones.heroIdle);
     final grad = dark ? [for (final c in colors) Color.lerp(c, Colors.black, .35)!] : colors;
 
     const white = Colors.white;
@@ -328,7 +328,7 @@ class _OverviewCard extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
         boxShadow: [
           BoxShadow(
-            color: grad.last.withValues(alpha: dark ? 0 : .28),
+            color: grad.last.withValues(alpha: dark ? 0 : .18),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
