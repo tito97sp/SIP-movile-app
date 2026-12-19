@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/model/program.dart';
 import '../../state/controller_session.dart';
+import '../theme.dart';
 import '../util.dart';
 
 /// Create / edit a program. Mirrors the options of SIP's own program editor.
@@ -73,10 +74,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen> {
     final days = l.daysShort.split(',');
     final idd = p.durations.length > 1;
     final theme = Theme.of(context);
-    Widget section(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-          child: Text(t, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
-        );
+    Widget section(String t) => SectionLabel(t);
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.index < 0 ? l.newProgram : l.edit)),

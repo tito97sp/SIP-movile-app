@@ -8,6 +8,7 @@ import '../../core/transport/transport.dart';
 import '../../state/controller_session.dart';
 import '../screens/options_screen.dart';
 import '../screens/stations_screen.dart';
+import '../theme.dart';
 import '../util.dart';
 
 class SettingsTab extends StatelessWidget {
@@ -18,74 +19,89 @@ class SettingsTab extends StatelessWidget {
     final l = context.l;
     final s = context.watch<ControllerSession>();
     final p = s.profile;
-    final theme = Theme.of(context);
-    Widget header(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-          child: Text(t, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
-        );
+    final sc = SipColors.of(context);
+    Widget header(String t) => SectionLabel(t);
+    Widget group(List<Widget> rows) => GroupCard(indent: 70, children: rows);
+    Widget badge(IconData icon, Color color) => IconBadge(icon: icon, bg: color, fg: Colors.white, size: 34);
     void open(Widget screen) => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(value: s, child: screen)),
-        );
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(value: s, child: screen),
+      ),
+    );
 
-    return ListView(children: [
-      header(l.controllerSection),
-      ListTile(
-        leading: const Icon(Icons.tune),
-        title: Text(l.controllerSection),
-        subtitle: Text(s.config?.deviceName ?? p.name),
-        trailing: const Icon(Icons.chevron_right),
-        enabled: s.hasBridge,
-        onTap: () => open(const OptionsScreen()),
-      ),
-      ListTile(
-        leading: const Icon(Icons.water_drop_outlined),
-        title: Text(l.stationsSection),
-        subtitle: Text('${s.stationCount}'),
-        trailing: const Icon(Icons.chevron_right),
-        enabled: s.hasBridge,
-        onTap: () => open(const StationsScreen()),
-      ),
-      header(l.backupSection),
-      FutureBuilder<ConfigSnapshot?>(
-        future: s.configs.load(p.key),
-        builder: (c, snap) {
-          final at = (snap.data?.raw['cached_at'] as String?)?.replaceFirst('T', ' ').split('.').first;
-          return ListTile(
-            leading: const Icon(Icons.phone_android),
-            title: Text(at == null ? l.noBackup : l.lastBackup(at)),
-          );
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.ios_share),
-        title: Text(l.exportConfig),
-        enabled: s.config != null,
-        onTap: () async {
-          final f = await s.configs.exportFile(s.config!);
-          if (context.mounted) await shareFile(context, f);
-        },
-      ),
-      ListTile(
-        leading: const Icon(Icons.file_open_outlined),
-        title: Text(l.applyConfig),
-        enabled: s.hasBridge,
-        onTap: () => _applyFile(context, s),
-      ),
-      header(l.securitySection),
-      ListTile(
-        leading: const Icon(Icons.password),
-        title: Text(l.changePassphrase),
-        onTap: () => _changePassphrase(context, s),
-      ),
-      header(l.connectionSection),
-      ListTile(
-        leading: Icon(s.kind == TransportKind.wifi ? Icons.wifi : Icons.bluetooth),
-        title: Text(s.kind == TransportKind.wifi ? '${p.ssid} · ${p.ip}:${p.port}' : p.bleName),
-        subtitle: Text('${l.firmware}: ${s.options?.firmware ?? '-'}'),
-      ),
-      const SizedBox(height: 24),
-    ]);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      children: [
+        header(l.controllerSection),
+        group([
+          ListTile(
+            leading: badge(Icons.tune_rounded, SipTones.slate),
+            title: Text(l.controllerSection),
+            subtitle: Text(s.config?.deviceName ?? p.name),
+            trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
+            enabled: s.hasBridge,
+            onTap: () => open(const OptionsScreen()),
+          ),
+          ListTile(
+            leading: badge(Icons.water_drop_rounded, SipTones.blue),
+            title: Text(l.stationsSection),
+            subtitle: Text('${s.stationCount}'),
+            trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
+            enabled: s.hasBridge,
+            onTap: () => open(const StationsScreen()),
+          ),
+        ]),
+        header(l.backupSection),
+        group([
+          FutureBuilder<ConfigSnapshot?>(
+            future: s.configs.load(p.key),
+            builder: (c, snap) {
+              final at = (snap.data?.raw['cached_at'] as String?)?.replaceFirst('T', ' ').split('.').first;
+              return ListTile(
+                leading: badge(Icons.phone_iphone_rounded, SipTones.sage),
+                title: Text(at == null ? l.noBackup : l.lastBackup(at)),
+              );
+            },
+          ),
+          ListTile(
+            leading: badge(Icons.ios_share_rounded, SipTones.plum),
+            title: Text(l.exportConfig),
+            enabled: s.config != null,
+            onTap: () async {
+              final f = await s.configs.exportFile(s.config!);
+              if (context.mounted) await shareFile(context, f);
+            },
+          ),
+          ListTile(
+            leading: badge(Icons.file_open_rounded, SipTones.sand),
+            title: Text(l.applyConfig),
+            enabled: s.hasBridge,
+            onTap: () => _applyFile(context, s),
+          ),
+        ]),
+        header(l.securitySection),
+        group([
+          ListTile(
+            leading: badge(Icons.lock_rounded, SipTones.clay),
+            title: Text(l.changePassphrase),
+            onTap: () => _changePassphrase(context, s),
+          ),
+        ]),
+        header(l.connectionSection),
+        group([
+          ListTile(
+            leading: badge(
+              s.kind == TransportKind.wifi ? Icons.wifi_rounded : Icons.bluetooth_rounded,
+              SipTones.petrol,
+            ),
+            title: Text(s.kind == TransportKind.wifi ? '${p.ssid} · ${p.ip}:${p.port}' : p.bleName),
+            subtitle: Text('${l.firmware}: ${s.options?.firmware ?? '-'}'),
+          ),
+        ]),
+        const SizedBox(height: 24),
+      ],
+    );
   }
 
   Future<void> _applyFile(BuildContext context, ControllerSession s) async {
@@ -104,11 +120,15 @@ class SettingsTab extends StatelessWidget {
     }
     if (!await confirm(context, msg, action: l.applyConfig.replaceAll('…', ''), danger: true)) return;
     if (!context.mounted) return;
-    await guarded(context, () => s.run((api) async {
-          final doc = cfg.importDocument();
-          await api.importConfig(doc, dryRun: true); // validate everything first
-          await api.importConfig(doc);
-        }, full: true), success: l.configApplied);
+    await guarded(
+      context,
+      () => s.run((api) async {
+        final doc = cfg.importDocument();
+        await api.importConfig(doc, dryRun: true); // validate everything first
+        await api.importConfig(doc);
+      }, full: true),
+      success: l.configApplied,
+    );
   }
 
   Future<void> _changePassphrase(BuildContext context, ControllerSession s) async {
@@ -119,10 +139,21 @@ class SettingsTab extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.changePassphrase),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: cur, obscureText: true, decoration: InputDecoration(labelText: l.currentPassphrase)),
-          TextField(controller: next, obscureText: true, decoration: InputDecoration(labelText: l.newPassphrase)),
-        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: cur,
+              obscureText: true,
+              decoration: InputDecoration(labelText: l.currentPassphrase),
+            ),
+            TextField(
+              controller: next,
+              obscureText: true,
+              decoration: InputDecoration(labelText: l.newPassphrase),
+            ),
+          ],
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.save)),

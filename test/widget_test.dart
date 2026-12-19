@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sip_mobile/app.dart';
@@ -20,6 +22,10 @@ void main() {
   });
 
   testWidgets('demo mode opens a simulated controller without saving it', (tester) async {
+    // Phone-sized screen, so the station list below the status cards is built.
+    tester.view.physicalSize = const Size(1080, 2280);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
     final store = MemoryDeviceStore();
     final devices = DevicesModel(store, MemoryConfigStore());
     await devices.load();
@@ -34,7 +40,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.textContaining('DEMO MODE'), findsOneWidget);
-    expect(find.text('1. Goteo olivos'), findsOneWidget);
+    expect(find.text('Goteo olivos'), findsOneWidget);
     await tester.tap(find.text('Programs').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Riego mañana'), findsOneWidget);

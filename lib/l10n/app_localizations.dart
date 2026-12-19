@@ -1090,6 +1090,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get about;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'System off'**
+  String get statusOff;
+
+  /// No description provided for @statusWatering.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering now'**
+  String get statusWatering;
+
+  /// No description provided for @statusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'All quiet'**
+  String get statusIdle;
+
+  /// No description provided for @statusIdleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No station is watering.'**
+  String get statusIdleHint;
+
+  /// No description provided for @nWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String nWaiting(int count);
+
+  /// No description provided for @stationsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Stations'**
+  String get stationsHeader;
+
+  /// No description provided for @systemShort.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemShort;
+
+  /// No description provided for @stateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get stateOn;
+
+  /// No description provided for @stateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get stateOff;
+
+  /// No description provided for @manualShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get manualShort;
+
+  /// No description provided for @autoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get autoShort;
+
+  /// No description provided for @noneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No delay'**
+  String get noneShort;
 }
 
 class _AppLocalizationsDelegate

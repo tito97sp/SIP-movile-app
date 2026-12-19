@@ -566,4 +566,42 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get about => 'Acerca de';
+
+  @override
+  String get statusOff => 'Sistema apagado';
+
+  @override
+  String get statusWatering => 'Regando ahora';
+
+  @override
+  String get statusIdle => 'Todo en reposo';
+
+  @override
+  String get statusIdleHint => 'Ninguna estación está regando.';
+
+  @override
+  String nWaiting(int count) {
+    return '$count en espera';
+  }
+
+  @override
+  String get stationsHeader => 'Estaciones';
+
+  @override
+  String get systemShort => 'Sistema';
+
+  @override
+  String get stateOn => 'Encendido';
+
+  @override
+  String get stateOff => 'Apagado';
+
+  @override
+  String get manualShort => 'Manual';
+
+  @override
+  String get autoShort => 'Automático';
+
+  @override
+  String get noneShort => 'Sin retraso';
 }

@@ -165,5 +165,17 @@
   "checkUpdates": "Buscar actualizaciones",
   "upToDate": "Tienes la última versión ({version})",
   "updateCheckFailed": "No se pudo comprobar si hay actualizaciones. ¿Hay conexión a internet?",
-  "about": "Acerca de"
+  "about": "Acerca de",
+  "statusOff": "Sistema apagado",
+  "statusWatering": "Regando ahora",
+  "statusIdle": "Todo en reposo",
+  "statusIdleHint": "Ninguna estación está regando.",
+  "nWaiting": "{count} en espera",
+  "stationsHeader": "Estaciones",
+  "systemShort": "Sistema",
+  "stateOn": "Encendido",
+  "stateOff": "Apagado",
+  "manualShort": "Manual",
+  "autoShort": "Automático",
+  "noneShort": "Sin retraso"
 }
