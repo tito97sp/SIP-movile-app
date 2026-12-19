@@ -16,6 +16,8 @@ jobs:
     permissions:
       contents: write # to publish the GitHub release on v* tags
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -117,9 +119,14 @@ jobs:
           if-no-files-found: error
 
   ios:
-    # Compile check for iPhone. Unsigned: nothing installable yet. When an Apple
-    # Developer account exists, add signing secrets and upload to TestFlight.
+    # Unsigned iPhone build. On a release it is attached as sip-riego-X.Y.Z.ipa together with
+    # sidestore.json, the source SideStore reads from
+    # https://github.com/<repo>/releases/latest/download/sidestore.json: SideStore signs the IPA
+    # on the phone with a free Apple ID and offers each new release as an update.
+    needs: android # the release must exist before the IPA is attached to it
     runs-on: macos-latest
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -133,15 +140,40 @@ jobs:
       - run: flutter pub get
 
       - name: Build iOS (no code signing)
-        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
-
-      - name: Package unsigned app
+        env:
+          RELEASE_VERSION: ${{ needs.android.outputs.version }}
         run: |
-          cd build/ios/iphoneos
-          zip -qr ../../../Runner-unsigned.app.zip Runner.app
+          ARGS="--build-number=${{ github.run_number }}"
+          if [ -n "$RELEASE_VERSION" ]; then
+            ARGS="$ARGS --build-name=$RELEASE_VERSION"
+          fi
+          flutter build ios --release --no-codesign $ARGS
+
+      # An IPA is just the app inside a Payload folder, zipped.
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app ipa/Payload/
+          (cd ipa && zip -qry ../sip-riego-unsigned.ipa Payload)
+
+      - name: Attach IPA and SideStore source to the release
+        if: needs.android.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.android.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          IPA="sip-riego-$VERSION.ipa"
+          cp sip-riego-unsigned.ipa "$IPA"
+          python3 .github/scripts/sidestore_source.py "$IPA" "$VERSION" "${{ github.run_number }}" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$IPA" \
+            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png" \
+            sidestore.json
+          cat sidestore.json
+          gh release upload "$TAG" "$IPA" sidestore.json --clobber
 
       - uses: actions/upload-artifact@v4
         with:
           name: sip-mobile-ios-unsigned-${{ github.run_number }}
-          path: Runner-unsigned.app.zip
+          path: sip-riego-unsigned.ipa
           if-no-files-found: error
