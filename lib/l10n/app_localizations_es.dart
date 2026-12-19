@@ -742,4 +742,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String evUnknown(String type) {
     return 'Aviso: $type';
   }
+
+  @override
+  String get whatsNew => 'Novedades';
+
+  @override
+  String get whatsNewApp => 'Novedades de la app';
+
+  @override
+  String get whatsNewPi => 'Novedades del controlador';
+
+  @override
+  String get seeChanges => 'Ver cambios';
+
+  @override
+  String changelogVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get changelogEmpty =>
+      'No hay cambios registrados para estas versiones.';
+
+  @override
+  String get changelogUnavailable =>
+      'Esta versión no publicó su lista de cambios.';
+
+  @override
+  String get chBreaking => 'Cambios importantes';
+
+  @override
+  String get chFeature => 'Novedades';
+
+  @override
+  String get chFix => 'Correcciones';
+
+  @override
+  String get chPerf => 'Más rápido';
+
+  @override
+  String get chOther => 'Otros cambios';
+
+  @override
+  String get gotIt => 'Entendido';
 }

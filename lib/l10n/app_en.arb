@@ -504,5 +504,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "whatsNew": "What's new",
+  "whatsNewApp": "What's new in the app",
+  "whatsNewPi": "What's new on the controller",
+  "seeChanges": "See changes",
+  "changelogVersion": "Version {version}",
+  "@changelogVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "changelogEmpty": "No changes recorded for these versions.",
+  "changelogUnavailable": "This version did not publish its list of changes.",
+  "chBreaking": "Important changes",
+  "chFeature": "New",
+  "chFix": "Fixes",
+  "chPerf": "Faster",
+  "chOther": "Other changes",
+  "gotIt": "Got it"
 }

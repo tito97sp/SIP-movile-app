@@ -1372,6 +1372,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notice: {type}'**
   String evUnknown(String type);
+
+  /// No description provided for @whatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew;
+
+  /// No description provided for @whatsNewApp.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in the app'**
+  String get whatsNewApp;
+
+  /// No description provided for @whatsNewPi.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new on the controller'**
+  String get whatsNewPi;
+
+  /// No description provided for @seeChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'See changes'**
+  String get seeChanges;
+
+  /// No description provided for @changelogVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String changelogVersion(String version);
+
+  /// No description provided for @changelogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes recorded for these versions.'**
+  String get changelogEmpty;
+
+  /// No description provided for @changelogUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This version did not publish its list of changes.'**
+  String get changelogUnavailable;
+
+  /// No description provided for @chBreaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Important changes'**
+  String get chBreaking;
+
+  /// No description provided for @chFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get chFeature;
+
+  /// No description provided for @chFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixes'**
+  String get chFix;
+
+  /// No description provided for @chPerf.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get chPerf;
+
+  /// No description provided for @chOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other changes'**
+  String get chOther;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
 }
 
 class _AppLocalizationsDelegate

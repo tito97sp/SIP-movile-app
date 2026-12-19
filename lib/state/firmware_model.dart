@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/update/changelog.dart';
 import '../core/update/firmware_service.dart';
 import '../core/update/update_service.dart';
 
@@ -17,12 +18,16 @@ class FirmwareModel extends ChangeNotifier {
 
   /// The package stored on the phone, ready to install.
   FirmwarePackage? package;
+
+  /// SIP's release history, downloaded with [package] (works offline).
+  Changelog changelog = Changelog.empty;
   FirmwareStage stage = FirmwareStage.idle;
   double progress = 0;
   String error = '';
 
   Future<void> init() async {
     package = await _service.stored();
+    changelog = await _service.storedChangelog();
     if (package != null) stage = FirmwareStage.ready;
     notifyListeners();
     await check(silent: true);
@@ -52,6 +57,7 @@ class FirmwareModel extends ChangeNotifier {
           progress = f;
           notifyListeners();
         });
+        changelog = await _service.storedChangelog();
         stage = FirmwareStage.ready;
       }
     } catch (e) {

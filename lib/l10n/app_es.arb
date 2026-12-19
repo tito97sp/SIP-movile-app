@@ -212,5 +212,18 @@
   "evRainStoppedBody": "Los programas vuelven a regar.",
   "evClockSet": "Hora corregida desde el móvil",
   "evClockSetBody": "Ajuste de {diff}.",
-  "evUnknown": "Aviso: {type}"
+  "evUnknown": "Aviso: {type}",
+  "whatsNew": "Novedades",
+  "whatsNewApp": "Novedades de la app",
+  "whatsNewPi": "Novedades del controlador",
+  "seeChanges": "Ver cambios",
+  "changelogVersion": "Versión {version}",
+  "changelogEmpty": "No hay cambios registrados para estas versiones.",
+  "changelogUnavailable": "Esta versión no publicó su lista de cambios.",
+  "chBreaking": "Cambios importantes",
+  "chFeature": "Novedades",
+  "chFix": "Correcciones",
+  "chPerf": "Más rápido",
+  "chOther": "Otros cambios",
+  "gotIt": "Entendido"
 }
