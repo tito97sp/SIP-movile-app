@@ -22,9 +22,10 @@ class AppMenu extends StatelessWidget {
           if (!context.mounted) return;
           switch (u.stage) {
             case UpdateStage.upToDate:
-              toast(context, l.upToDate(u.currentVersion));
+              final seen = u.latestSeen.isEmpty ? '-' : u.latestSeen;
+              toast(context, '${l.upToDate(u.currentVersion)} · GitHub: $seen');
             case UpdateStage.failed:
-              toast(context, l.updateCheckFailed);
+              toast(context, '${l.updateCheckFailed}\n${u.error}');
             default:
               break; // the banner shows the new version
           }
