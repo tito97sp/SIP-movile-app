@@ -13,6 +13,8 @@ class DeviceProfile {
     this.ip = '10.42.0.1',
     this.port = 80,
     this.lastTransport,
+    this.eventsLog = '',
+    this.lastEventId = 0,
     this.pin = '',
     this.wifiPassword = '',
     this.passphrase = '',
@@ -28,6 +30,10 @@ class DeviceProfile {
   String ip;
   int port;
   TransportKind? lastTransport;
+
+  /// Controller journal already shown to the user (see ControllerEvent).
+  String eventsLog;
+  int lastEventId;
 
   // secrets
   String pin;
@@ -47,6 +53,8 @@ class DeviceProfile {
         'ip': ip,
         'port': port,
         'lastTransport': lastTransport?.name,
+        'eventsLog': eventsLog,
+        'lastEventId': lastEventId,
       };
 
   factory DeviceProfile.fromJson(Map<String, dynamic> j) => DeviceProfile(
@@ -61,5 +69,7 @@ class DeviceProfile {
         lastTransport: TransportKind.values
             .where((t) => t.name == j['lastTransport'])
             .firstOrNull,
+        eventsLog: j['eventsLog'] as String? ?? '',
+        lastEventId: (j['lastEventId'] as num?)?.toInt() ?? 0,
       );
 }

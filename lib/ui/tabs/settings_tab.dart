@@ -10,6 +10,7 @@ import '../../state/firmware_model.dart';
 import '../screens/options_screen.dart';
 import '../screens/stations_screen.dart';
 import '../theme.dart';
+import '../widgets/event_widgets.dart';
 import '../util.dart';
 
 class SettingsTab extends StatelessWidget {
@@ -99,6 +100,13 @@ class SettingsTab extends StatelessWidget {
             ),
             title: Text(s.kind == TransportKind.wifi ? '${p.ssid} · ${p.ip}:${p.port}' : p.bleName),
             subtitle: Text('${l.firmware}: ${s.options?.firmware ?? '-'}'),
+          ),
+          ListTile(
+            leading: badge(Icons.notifications_none_rounded, SipTones.sand),
+            title: Text(l.eventsTitle),
+            trailing: Icon(Icons.chevron_right_rounded, color: sc.ink2),
+            enabled: s.bridge?.hasEvents ?? false,
+            onTap: () => EventsScreen.open(context, s),
           ),
           if (fw != null)
             ListTile(

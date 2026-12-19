@@ -1264,6 +1264,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update controller'**
   String get controllerUpdate;
+
+  /// No description provided for @eventsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller news'**
+  String get eventsHeader;
+
+  /// No description provided for @eventsSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get eventsSeen;
+
+  /// No description provided for @eventsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get eventsAll;
+
+  /// No description provided for @eventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller notices'**
+  String get eventsTitle;
+
+  /// No description provided for @eventsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notices yet'**
+  String get eventsEmpty;
+
+  /// No description provided for @evPowerOutage.
+  ///
+  /// In en, this message translates to:
+  /// **'Power cut'**
+  String get evPowerOutage;
+
+  /// No description provided for @evPowerOutageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Off from {from} to {to} ({duration}). Nothing was watered meanwhile.'**
+  String evPowerOutageBody(String from, String to, String duration);
+
+  /// No description provided for @evClockLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The controller lost the time'**
+  String get evClockLost;
+
+  /// No description provided for @evClockLostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It started with an earlier time. Check the clock (RTC) battery; the phone sets it when it connects.'**
+  String get evClockLostBody;
+
+  /// No description provided for @evUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated to version {version}'**
+  String evUpdated(String version);
+
+  /// No description provided for @evUpdatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It had {from} before.'**
+  String evUpdatedBody(String from);
+
+  /// No description provided for @evRainStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain started'**
+  String get evRainStarted;
+
+  /// No description provided for @evRainStartedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The rain sensor pauses the programs.'**
+  String get evRainStartedBody;
+
+  /// No description provided for @evRainStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain stopped'**
+  String get evRainStopped;
+
+  /// No description provided for @evRainStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs water again.'**
+  String get evRainStoppedBody;
+
+  /// No description provided for @evClockSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock corrected from the phone'**
+  String get evClockSet;
+
+  /// No description provided for @evClockSetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by {diff}.'**
+  String evClockSetBody(String diff);
+
+  /// No description provided for @evUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice: {type}'**
+  String evUnknown(String type);
 }
 
 class _AppLocalizationsDelegate

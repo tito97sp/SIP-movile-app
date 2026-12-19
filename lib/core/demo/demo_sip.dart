@@ -102,7 +102,9 @@ class DemoSip implements SipTransport {
     switch (r.path) {
       case '/api/v1/info':
         return _json({'api': 1, 'id': 'demo', 'name': options['name'], 'fwv': 'demo', 'upas': 0,
-          'nbrd': _nbrd, 'features': ['config_export', 'config_import']});
+          'nbrd': _nbrd, 'features': ['config_export', 'config_import', 'events']});
+      case '/api/v1/events':
+        return _json(_events(qi('after'), q['log'] ?? ''));
       case '/jc':
         return _json(_settings());
       case '/api/status':
@@ -305,6 +307,19 @@ class DemoSip implements SipTransport {
       out.add(st);
     }
     return out;
+  }
+
+  /// A few journal entries so the demo shows the controller's notices.
+  Map<String, dynamic> _events(int after, String log) {
+    final now = _clock().toUtc().millisecondsSinceEpoch ~/ 1000;
+    final evs = [
+      {'id': 1, 'utc': now - 30 * 3600, 'type': 'power_outage', 'level': 'alert',
+        'data': {'from': now - 34 * 3600, 'to': now - 30 * 3600}},
+      {'id': 2, 'utc': now - 5 * 3600, 'type': 'rain_started', 'level': 'info', 'data': <String, dynamic>{}},
+      {'id': 3, 'utc': now - 2 * 3600, 'type': 'rain_stopped', 'level': 'info', 'data': <String, dynamic>{}},
+    ];
+    final from = log == 'demo' ? after : 0;
+    return {'log': 'demo', 'last_id': 3, 'events': [for (final e in evs) if ((e['id'] as int) > from) e]};
   }
 
   Map<String, dynamic> _config() => {

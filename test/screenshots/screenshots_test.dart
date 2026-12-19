@@ -130,6 +130,20 @@ void main() {
     await shot(t, '5_settings');
   }, skip: !enabled);
 
+  testWidgets('controller notices', (t) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    fake
+      ..statusOverride = {}
+      ..events = [
+        {'id': 1, 'utc': now - 30 * 3600, 'type': 'power_outage', 'level': 'alert',
+          'data': {'from': now - 34 * 3600, 'to': now - 30 * 3600 - 1500}},
+        {'id': 2, 'utc': now - 5 * 3600, 'type': 'rain_started', 'level': 'info', 'data': <String, dynamic>{}},
+        {'id': 3, 'utc': now - 2 * 3600, 'type': 'rain_stopped', 'level': 'info', 'data': <String, dynamic>{}},
+      ];
+    await pumpApp(t, controller());
+    await shot(t, '7_controller_notices');
+  }, skip: !enabled);
+
   testWidgets('controller update offered', (t) async {
     fake
       ..updateApi = true

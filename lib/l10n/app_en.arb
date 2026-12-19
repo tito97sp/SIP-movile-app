@@ -445,5 +445,64 @@
       }
     }
   },
-  "controllerUpdate": "Update controller"
+  "controllerUpdate": "Update controller",
+  "eventsHeader": "Controller news",
+  "eventsSeen": "Got it",
+  "eventsAll": "See all",
+  "eventsTitle": "Controller notices",
+  "eventsEmpty": "No notices yet",
+  "evPowerOutage": "Power cut",
+  "evPowerOutageBody": "Off from {from} to {to} ({duration}). Nothing was watered meanwhile.",
+  "@evPowerOutageBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "evClockLost": "The controller lost the time",
+  "evClockLostBody": "It started with an earlier time. Check the clock (RTC) battery; the phone sets it when it connects.",
+  "evUpdated": "Updated to version {version}",
+  "@evUpdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "evUpdatedBody": "It had {from} before.",
+  "@evUpdatedBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "evRainStarted": "Rain started",
+  "evRainStartedBody": "The rain sensor pauses the programs.",
+  "evRainStopped": "Rain stopped",
+  "evRainStoppedBody": "Programs water again.",
+  "evClockSet": "Clock corrected from the phone",
+  "evClockSetBody": "Changed by {diff}.",
+  "@evClockSetBody": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "evUnknown": "Notice: {type}",
+  "@evUnknown": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  }
 }
