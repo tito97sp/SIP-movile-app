@@ -67,7 +67,7 @@ class FirmwareService {
   Future<FirmwarePackage?> latest() async {
     final res = await _client.get(
       Uri.parse('https://api.github.com/repos/$repo/releases/latest'),
-      headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'sip-mobile-app'},
+      headers: {'Accept': 'application/vnd.github+json', 'User-Agent': 'sip-mobile-app', 'Cache-Control': 'no-cache'},
     ).timeout(const Duration(seconds: 10));
     if (res.statusCode == 404) return null;
     if (res.statusCode != 200) throw http.ClientException('HTTP ${res.statusCode}');
