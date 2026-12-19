@@ -58,12 +58,20 @@ class _ControllerView extends StatefulWidget {
 
 class _ControllerViewState extends State<_ControllerView> {
   int _tab = 0;
+  bool _clockToastShown = false;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final s = context.watch<ControllerSession>();
     final linkIcon = s.kind == TransportKind.wifi ? Icons.wifi : Icons.bluetooth_connected;
+    final fixed = s.clockCorrected;
+    if (fixed != null && !_clockToastShown) {
+      _clockToastShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) toast(context, l.clockSynced(driftText(fixed)));
+      });
+    }
 
     Widget body;
     switch (s.state) {
@@ -162,7 +170,9 @@ class _Connecting extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final p = session.profile;
-    final text = session.kind == TransportKind.wifi
+    final text = session.packageStage == PackageStage.restarting
+        ? l.piRestarting(session.packageVersion)
+        : session.kind == TransportKind.wifi
         ? (p.ssid.isEmpty ? l.connecting : l.connectingWifi(p.ssid))
         : l.connectingBle(p.bleName);
     return Center(

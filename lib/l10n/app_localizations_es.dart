@@ -604,4 +604,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noneShort => 'Sin retraso';
+
+  @override
+  String piUpdateAvailable(String version) {
+    return 'Nueva versión del controlador: $version';
+  }
+
+  @override
+  String piUpdateCurrent(String version) {
+    return 'Ahora tiene la $version. La descargaste en el móvil y se instala sin internet.';
+  }
+
+  @override
+  String get piUpdateNow => 'Actualizar';
+
+  @override
+  String piUpdateConfirm(String version) {
+    return 'Se instalará la versión $version y el controlador se reiniciará. Si está regando, el riego se detendrá.';
+  }
+
+  @override
+  String get piUpdateBleHint => 'Por Bluetooth tarda unos minutos.';
+
+  @override
+  String piUploading(String percent) {
+    return 'Enviando al controlador… $percent %';
+  }
+
+  @override
+  String get piInstalling => 'Instalando…';
+
+  @override
+  String piRestarting(String version) {
+    return 'Instalando la versión $version. El controlador se está reiniciando…';
+  }
+
+  @override
+  String piUpdated(String version) {
+    return 'Controlador actualizado a la versión $version';
+  }
+
+  @override
+  String piUpdateFailed(String error) {
+    return 'No se pudo actualizar el controlador: $error';
+  }
+
+  @override
+  String clockSynced(String diff) {
+    return 'Hora del controlador ajustada con la del móvil ($diff)';
+  }
+
+  @override
+  String get checkPiUpdates => 'Buscar versión del controlador';
+
+  @override
+  String piPackageStored(String version) {
+    return 'Versión para el controlador guardada: $version';
+  }
+
+  @override
+  String get piPackageNone => 'Ninguna versión del controlador guardada';
+
+  @override
+  String piDownloading(String percent) {
+    return 'Descargando versión del controlador… $percent %';
+  }
+
+  @override
+  String piUpToDate(String version) {
+    return 'Ya tienes la última versión del controlador ($version)';
+  }
+
+  @override
+  String get controllerUpdate => 'Actualizar controlador';
 }

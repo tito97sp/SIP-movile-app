@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -13,9 +14,14 @@ import '../core/transport/ble_transport.dart';
 import '../core/transport/http_transport.dart';
 import '../core/transport/transport.dart';
 import '../core/transport/wifi_hotspot.dart';
+import '../core/update/firmware_service.dart';
+import '../core/update/update_service.dart';
 import 'devices_model.dart';
 
 enum SessionState { connecting, connected, failed, disconnected }
+
+/// Installing a SIP package on the controller.
+enum PackageStage { idle, uploading, installing, restarting, done, failed }
 
 /// One live connection to one controller, plus the data shown on screen.
 class ControllerSession extends ChangeNotifier {
@@ -104,12 +110,14 @@ class ControllerSession extends ChangeNotifier {
       });
       _api = SipApi(_transport!, passphrase: profile.passphrase);
       bridge = await _api!.info();
+      final answeredAt = DateTime.now().toUtc();
       await refreshAll();
       profile.lastTransport = kind;
       if (bridge != null && profile.deviceId.isEmpty) profile.deviceId = bridge!.id;
       if (!isDemo) await devices.upsert(profile);
       state = SessionState.connected;
       _startPolling();
+      await _checkClock(answeredAt);
     } on SipAuthException {
       needsPassphrase = true;
       state = SessionState.failed;
@@ -124,6 +132,8 @@ class ControllerSession extends ChangeNotifier {
       state = SessionState.failed;
       error = e;
     }
+    // While SIP restarts after an update, failures are expected: keep waiting.
+    if (_restarting && state == SessionState.failed) state = SessionState.connecting;
     _notify();
   }
 
@@ -199,6 +209,7 @@ class ControllerSession extends ChangeNotifier {
       settings = await api.settings();
       stations = await api.stationStatus();
       _notify();
+      unawaited(_syncClockIfIdle());
     } catch (e) {
       if (!silent) rethrow;
     }
@@ -232,6 +243,133 @@ class ControllerSession extends ChangeNotifier {
       busy = false;
       _notify();
     }
+  }
+
+  // ------------------------------------------------------------- clock
+
+  /// A Pi without internet has no NTP: its clock (or RTC) can be off.
+  static const clockTolerance = Duration(seconds: 30);
+
+  /// How far off the controller clock was when the phone set it, once done.
+  Duration? clockCorrected;
+  bool clockRtcWritten = false;
+  Duration _clockDrift = Duration.zero;
+  bool _clockPending = false;
+
+  Future<void> _checkClock(DateTime phoneUtc) async {
+    final b = bridge;
+    if (b == null || !b.canSetClock || b.clockUtc == null || isDemo) return;
+    final drift = phoneUtc.difference(DateTime.fromMillisecondsSinceEpoch(b.clockUtc! * 1000, isUtc: true));
+    if (drift.abs() < clockTolerance) return;
+    _clockDrift = drift;
+    _clockPending = true;
+    await _syncClockIfIdle();
+  }
+
+  /// Sets the clock, but not while a station runs: the jump would cut it
+  /// short or stretch it. Retried on every status refresh.
+  Future<void> _syncClockIfIdle() async {
+    if (!_clockPending || _restarting || stations.any((x) => x.state == StationState.on)) return;
+    _clockPending = false;
+    try {
+      clockRtcWritten = await api.setClock(DateTime.now());
+      clockCorrected = _clockDrift;
+      _notify();
+    } catch (_) {
+      // Not fatal (e.g. SIP not running as root); the user still sees the controller time.
+    }
+  }
+
+  // ------------------------------------------------------------- SIP update
+
+  PackageStage packageStage = PackageStage.idle;
+  double packageProgress = 0;
+  String packageError = '';
+  String packageVersion = '';
+  bool _restarting = false;
+
+  /// Uploads [pkg] (resuming if the link dropped), installs it and waits for
+  /// SIP to come back with the new version.
+  Future<void> installPackage(FirmwarePackage pkg) async {
+    if (busy || _api == null) return;
+    busy = true;
+    _poll?.cancel();
+    packageStage = PackageStage.uploading;
+    packageVersion = pkg.version;
+    packageProgress = 0;
+    packageError = '';
+    _notify();
+    try {
+      final bytes = await File(pkg.path).readAsBytes();
+      // Requests travel whole over BLE (max 256 KB, base64 adds a third).
+      final chunk = kind == TransportKind.ble ? 24 * 1024 : 192 * 1024;
+      var got = await api.updateBegin(pkg.version, bytes.length, pkg.sha256);
+      var retries = 0;
+      while (got < bytes.length) {
+        try {
+          got = await api.updateChunk(got, bytes.sublist(got, math.min(got + chunk, bytes.length)));
+          retries = 0;
+        } on SipUploadOffset catch (e) {
+          got = e.received;
+        } on TransportException {
+          if (++retries > 3) rethrow;
+          await Future<void>.delayed(const Duration(seconds: 2));
+          got = await api.updateBegin(pkg.version, bytes.length, pkg.sha256);
+        }
+        packageProgress = got / bytes.length;
+        _notify();
+      }
+      packageStage = PackageStage.installing;
+      _notify();
+      _restarting = true;
+      try {
+        await api.updateApply();
+      } on TransportException {
+        // The answer can be lost when SIP restarts at once; the version check below decides.
+      }
+      packageStage = PackageStage.restarting;
+      _notify();
+      await _awaitRestart(pkg.version);
+      packageStage = PackageStage.done;
+    } catch (e) {
+      packageStage = PackageStage.failed;
+      packageError = '$e';
+    } finally {
+      _restarting = false;
+      busy = false;
+      if (state == SessionState.connecting) {
+        state = SessionState.failed;
+        error ??= TimeoutException('restart');
+      }
+      if (state == SessionState.connected) _startPolling();
+      _notify();
+    }
+  }
+
+  Future<void> _awaitRestart(String version) async {
+    await Future<void>.delayed(restartGrace);
+    final deadline = DateTime.now().add(const Duration(minutes: 3));
+    while (!_disposed && DateTime.now().isBefore(deadline)) {
+      await connect();
+      if (state == SessionState.connected) {
+        final now = bridge?.firmware ?? '';
+        if (UpdateService.compare(now, version) < 0) {
+          throw SipApiException('the controller still runs $now');
+        }
+        return;
+      }
+      await Future<void>.delayed(const Duration(seconds: 5));
+    }
+    throw TimeoutException('restart');
+  }
+
+  /// Time SIP needs to go down before reconnecting makes sense.
+  @visibleForTesting
+  static Duration restartGrace = const Duration(seconds: 8);
+
+  void dismissPackageResult() {
+    packageStage = PackageStage.idle;
+    _notify();
   }
 
   @override

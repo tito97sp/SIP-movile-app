@@ -601,4 +601,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noneShort => 'No delay';
+
+  @override
+  String piUpdateAvailable(String version) {
+    return 'New controller version: $version';
+  }
+
+  @override
+  String piUpdateCurrent(String version) {
+    return 'It runs $version. The phone already downloaded it, no internet needed.';
+  }
+
+  @override
+  String get piUpdateNow => 'Update';
+
+  @override
+  String piUpdateConfirm(String version) {
+    return 'Version $version will be installed and the controller will restart. Any watering in progress stops.';
+  }
+
+  @override
+  String get piUpdateBleHint => 'Over Bluetooth it takes a few minutes.';
+
+  @override
+  String piUploading(String percent) {
+    return 'Sending to the controller… $percent%';
+  }
+
+  @override
+  String get piInstalling => 'Installing…';
+
+  @override
+  String piRestarting(String version) {
+    return 'Installing version $version. The controller is restarting…';
+  }
+
+  @override
+  String piUpdated(String version) {
+    return 'Controller updated to version $version';
+  }
+
+  @override
+  String piUpdateFailed(String error) {
+    return 'Could not update the controller: $error';
+  }
+
+  @override
+  String clockSynced(String diff) {
+    return 'Controller clock set from the phone ($diff)';
+  }
+
+  @override
+  String get checkPiUpdates => 'Check controller version';
+
+  @override
+  String piPackageStored(String version) {
+    return 'Controller version saved: $version';
+  }
+
+  @override
+  String get piPackageNone => 'No controller version saved';
+
+  @override
+  String piDownloading(String percent) {
+    return 'Downloading controller version… $percent%';
+  }
+
+  @override
+  String piUpToDate(String version) {
+    return 'You already have the latest controller version ($version)';
+  }
+
+  @override
+  String get controllerUpdate => 'Update controller';
 }

@@ -1,0 +1,117 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/transport/transport.dart';
+import '../../state/controller_session.dart';
+import '../../state/firmware_model.dart';
+import '../theme.dart';
+import '../util.dart';
+
+/// Offers the SIP version stored on the phone when the controller runs an
+/// older one, and shows the upload / install / restart progress.
+class PackageCard extends StatelessWidget {
+  const PackageCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final s = context.watch<ControllerSession>();
+    final fw = context.watch<FirmwareModel?>();
+    final p = SipColors.of(context);
+    final b = s.bridge;
+    final pkg = fw?.package;
+    final stage = s.packageStage;
+    final offer = stage == PackageStage.idle &&
+        !s.isDemo &&
+        b != null &&
+        b.canInstallPackage &&
+        pkg != null &&
+        fw!.isNewerThan(b.firmware);
+    if (stage == PackageStage.idle && !offer) return const SizedBox.shrink();
+
+    final failed = stage == PackageStage.failed;
+    final done = stage == PackageStage.done;
+    final (String title, String? detail) = switch (stage) {
+      PackageStage.idle => (
+          l.piUpdateAvailable(pkg!.version),
+          '${l.piUpdateCurrent(b!.firmware)}${s.kind == TransportKind.ble ? ' ${l.piUpdateBleHint}' : ''}',
+        ),
+      PackageStage.uploading => (l.piUpdateAvailable(s.packageVersion), l.piUploading('${(s.packageProgress * 100).round()}')),
+      PackageStage.installing => (l.piUpdateAvailable(s.packageVersion), l.piInstalling),
+      PackageStage.restarting => (l.piUpdateAvailable(s.packageVersion), l.piRestarting(s.packageVersion)),
+      PackageStage.done => (l.piUpdated(s.bridge?.firmware ?? s.packageVersion), null),
+      PackageStage.failed => (l.piUpdateFailed(s.packageError), null),
+    };
+    final working = !offer && !done && !failed;
+
+    Future<void> install() async {
+      final v = pkg ?? fw?.package;
+      if (v == null) return;
+      if (!await confirm(context, l.piUpdateConfirm(v.version), action: l.piUpdateNow)) return;
+      await s.installPackage(v);
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      decoration: BoxDecoration(
+        color: failed ? p.dangerSoft : p.card,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: p.softShadow,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          IconBadge(
+            icon: done
+                ? Icons.check_rounded
+                : failed
+                ? Icons.error_outline_rounded
+                : Icons.system_update_alt_rounded,
+            bg: failed ? p.danger.withValues(alpha: .14) : p.accentSoft,
+            fg: failed ? p.danger : p.accent,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: failed ? p.danger : p.ink)),
+              if (detail != null) ...[
+                const SizedBox(height: 3),
+                Text(detail, style: TextStyle(fontSize: 13.5, color: p.ink2, height: 1.3)),
+              ],
+            ]),
+          ),
+          if (done || failed)
+            IconButton(
+              onPressed: s.dismissPackageResult,
+              icon: Icon(Icons.close_rounded, color: p.ink2),
+              visualDensity: VisualDensity.compact,
+            ),
+        ]),
+        if (working) ...[
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: stage == PackageStage.uploading ? s.packageProgress : null,
+              minHeight: 6,
+              color: p.accent,
+              backgroundColor: p.accentSoft,
+            ),
+          ),
+        ],
+        if (offer || failed) ...[
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              onPressed: s.busy ? null : install,
+              icon: Icon(failed ? Icons.refresh_rounded : Icons.download_rounded, size: 18),
+              label: Text(failed ? l.retry : l.piUpdateNow),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}

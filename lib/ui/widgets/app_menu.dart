@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../state/firmware_model.dart';
 import '../../state/update_model.dart';
 import '../util.dart';
 
@@ -14,7 +15,9 @@ class AppMenu extends StatelessWidget {
     final u = context.watch<UpdateModel>();
     return PopupMenuButton<String>(
       onSelected: (v) async {
-        if (v == 'update') {
+        if (v == 'firmware') {
+          await checkFirmware(context, context.read<FirmwareModel>());
+        } else if (v == 'update') {
           await u.check();
           if (!context.mounted) return;
           switch (u.stage) {
@@ -37,6 +40,7 @@ class AppMenu extends StatelessWidget {
       itemBuilder: (_) => [
         if (u.canSelfUpdate)
           PopupMenuItem(value: 'update', child: Text(l.checkUpdates)),
+        PopupMenuItem(value: 'firmware', child: Text(l.checkPiUpdates)),
         PopupMenuItem(value: 'about', child: Text(l.about)),
       ],
     );

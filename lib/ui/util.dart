@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../core/api/sip_api.dart';
 import '../core/transport/transport.dart';
 import '../l10n/app_localizations.dart';
+import '../state/firmware_model.dart';
 
 extension L10nX on BuildContext {
   AppLocalizations get l => AppLocalizations.of(this);
@@ -69,6 +70,19 @@ Future<bool> confirm(BuildContext context, String message, {String? action, bool
   return r ?? false;
 }
 
+/// "+3 h 12 min", "-45 s": how far off a clock was (positive = it was behind).
+String driftText(Duration d) {
+  final sign = d.isNegative ? '-' : '+';
+  final a = d.abs();
+  final parts = <String>[
+    if (a.inDays > 0) '${a.inDays} d',
+    if (a.inHours % 24 > 0) '${a.inHours % 24} h',
+    if (a.inDays == 0 && a.inMinutes % 60 > 0) '${a.inMinutes % 60} min',
+    if (a.inHours == 0 && a.inSeconds % 60 > 0) '${a.inSeconds % 60} s',
+  ];
+  return '$sign${parts.isEmpty ? '0 s' : parts.join(' ')}';
+}
+
 void toast(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -117,4 +131,22 @@ Future<int?> askNumber(BuildContext context, String title, {int initial = 0, int
 /// Opens the system share sheet for a file (save to Drive/Files, WhatsApp...).
 Future<void> shareFile(BuildContext context, File file) async {
   await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+}
+
+/// Looks for a newer SIP release for the controllers and downloads it.
+Future<void> checkFirmware(BuildContext context, FirmwareModel fw) async {
+  final l = context.l;
+  final before = fw.package?.version;
+  await fw.check();
+  if (!context.mounted) return;
+  final now = fw.package?.version;
+  if (fw.stage == FirmwareStage.failed) {
+    toast(context, l.updateCheckFailed);
+  } else if (now == null) {
+    toast(context, l.piPackageNone);
+  } else if (now == before) {
+    toast(context, l.piUpToDate(now));
+  } else {
+    toast(context, l.piPackageStored(now));
+  }
 }

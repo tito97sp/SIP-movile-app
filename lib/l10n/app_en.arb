@@ -351,5 +351,99 @@
   "stateOff": "Off",
   "manualShort": "Manual",
   "autoShort": "Automatic",
-  "noneShort": "No delay"
+  "noneShort": "No delay",
+  "piUpdateAvailable": "New controller version: {version}",
+  "@piUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "piUpdateCurrent": "It runs {version}. The phone already downloaded it, no internet needed.",
+  "@piUpdateCurrent": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "piUpdateNow": "Update",
+  "piUpdateConfirm": "Version {version} will be installed and the controller will restart. Any watering in progress stops.",
+  "@piUpdateConfirm": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "piUpdateBleHint": "Over Bluetooth it takes a few minutes.",
+  "piUploading": "Sending to the controller… {percent}%",
+  "@piUploading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "piInstalling": "Installing…",
+  "piRestarting": "Installing version {version}. The controller is restarting…",
+  "@piRestarting": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "piUpdated": "Controller updated to version {version}",
+  "@piUpdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "piUpdateFailed": "Could not update the controller: {error}",
+  "@piUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "clockSynced": "Controller clock set from the phone ({diff})",
+  "@clockSynced": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "checkPiUpdates": "Check controller version",
+  "piPackageStored": "Controller version saved: {version}",
+  "@piPackageStored": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "piPackageNone": "No controller version saved",
+  "piDownloading": "Downloading controller version… {percent}%",
+  "@piDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "piUpToDate": "You already have the latest controller version ({version})",
+  "@piUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "controllerUpdate": "Update controller"
 }
