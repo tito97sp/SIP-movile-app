@@ -674,4 +674,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controllerUpdate => 'Update controller';
+
+  @override
+  String get eventsHeader => 'Controller news';
+
+  @override
+  String get eventsSeen => 'Got it';
+
+  @override
+  String get eventsAll => 'See all';
+
+  @override
+  String get eventsTitle => 'Controller notices';
+
+  @override
+  String get eventsEmpty => 'No notices yet';
+
+  @override
+  String get evPowerOutage => 'Power cut';
+
+  @override
+  String evPowerOutageBody(String from, String to, String duration) {
+    return 'Off from $from to $to ($duration). Nothing was watered meanwhile.';
+  }
+
+  @override
+  String get evClockLost => 'The controller lost the time';
+
+  @override
+  String get evClockLostBody =>
+      'It started with an earlier time. Check the clock (RTC) battery; the phone sets it when it connects.';
+
+  @override
+  String evUpdated(String version) {
+    return 'Updated to version $version';
+  }
+
+  @override
+  String evUpdatedBody(String from) {
+    return 'It had $from before.';
+  }
+
+  @override
+  String get evRainStarted => 'Rain started';
+
+  @override
+  String get evRainStartedBody => 'The rain sensor pauses the programs.';
+
+  @override
+  String get evRainStopped => 'Rain stopped';
+
+  @override
+  String get evRainStoppedBody => 'Programs water again.';
+
+  @override
+  String get evClockSet => 'Clock corrected from the phone';
+
+  @override
+  String evClockSetBody(String diff) {
+    return 'Changed by $diff.';
+  }
+
+  @override
+  String evUnknown(String type) {
+    return 'Notice: $type';
+  }
 }

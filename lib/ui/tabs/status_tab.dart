@@ -5,6 +5,7 @@ import '../../core/model/controller_models.dart';
 import '../../state/controller_session.dart';
 import '../theme.dart';
 import '../util.dart';
+import '../widgets/event_widgets.dart';
 import '../widgets/package_card.dart';
 
 class StatusTab extends StatelessWidget {
@@ -41,6 +42,7 @@ class StatusTab extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           const PackageCard(),
+          const EventsCard(),
           _OverviewCard(settings: st, running: running, waiting: waiting, deviceTime: _fmtDeviceTime(st)),
           const SizedBox(height: 12),
           Row(

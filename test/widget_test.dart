@@ -40,6 +40,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.textContaining('DEMO MODE'), findsOneWidget);
+    // The demo shows a few controller notices first.
+    expect(find.text('Power cut'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Goteo olivos'), findsOneWidget);
     await tester.tap(find.text('Programs').last);
     await tester.pump(const Duration(milliseconds: 300));

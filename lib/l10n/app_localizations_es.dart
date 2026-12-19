@@ -677,4 +677,69 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get controllerUpdate => 'Actualizar controlador';
+
+  @override
+  String get eventsHeader => 'Novedades del controlador';
+
+  @override
+  String get eventsSeen => 'Entendido';
+
+  @override
+  String get eventsAll => 'Ver todos';
+
+  @override
+  String get eventsTitle => 'Avisos del controlador';
+
+  @override
+  String get eventsEmpty => 'No hay avisos todavía';
+
+  @override
+  String get evPowerOutage => 'Corte de luz';
+
+  @override
+  String evPowerOutageBody(String from, String to, String duration) {
+    return 'Apagado del $from al $to ($duration). No se regó en ese tiempo.';
+  }
+
+  @override
+  String get evClockLost => 'El controlador perdió la hora';
+
+  @override
+  String get evClockLostBody =>
+      'Al arrancar marcaba una hora anterior. Revisa la pila del reloj (RTC); el móvil la corrige al conectar.';
+
+  @override
+  String evUpdated(String version) {
+    return 'Actualizado a la versión $version';
+  }
+
+  @override
+  String evUpdatedBody(String from) {
+    return 'Antes tenía la $from.';
+  }
+
+  @override
+  String get evRainStarted => 'Empezó a llover';
+
+  @override
+  String get evRainStartedBody => 'El sensor de lluvia pausa los programas.';
+
+  @override
+  String get evRainStopped => 'Dejó de llover';
+
+  @override
+  String get evRainStoppedBody => 'Los programas vuelven a regar.';
+
+  @override
+  String get evClockSet => 'Hora corregida desde el móvil';
+
+  @override
+  String evClockSetBody(String diff) {
+    return 'Ajuste de $diff.';
+  }
+
+  @override
+  String evUnknown(String type) {
+    return 'Aviso: $type';
+  }
 }

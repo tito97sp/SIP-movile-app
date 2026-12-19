@@ -30,6 +30,10 @@ class FakeSip implements SipTransport {
   String? uploadSha;
   int applied = 0;
 
+  /// Event journal (/api/v1/events); null = older bridge without it.
+  List<Map<String, dynamic>>? events;
+  String eventsLog = 'L1';
+
   /// Version reported after an install ("restart").
   String fwvAfterApply = '';
 
@@ -55,7 +59,11 @@ class FakeSip implements SipTransport {
       return bridge
           ? _json({
               'api': 1, 'id': 'abc123', 'name': 'Farm', 'fwv': fwv, 'upas': 0,
-              if (updateApi) 'features': ['config_export', 'time_sync', 'package_update'],
+              'features': [
+                'config_export',
+                if (updateApi) ...['time_sync', 'package_update'],
+                if (events != null) 'events',
+              ],
               if (clockUtc != null) 'clock': {'utc': clockUtc, 'utc_offset': 3600, 'rtc': true},
             })
           : const SipResponse(404, '');
@@ -121,6 +129,13 @@ class FakeSip implements SipTransport {
         return _home;
       case '/sp':
         return _json({'result': q['pw'] == passphrase ? 1 : 2});
+      case '/api/v1/events' when events != null:
+        final after = q['log'] == eventsLog ? int.parse(q['after'] ?? '0') : 0;
+        return _json({
+          'log': eventsLog,
+          'last_id': events!.isEmpty ? 0 : events!.last['id'],
+          'events': [for (final e in events!) if ((e['id'] as int) > after) e],
+        });
       case '/api/v1/time' when updateApi:
         clockSetTo = (jsonDecode(r.body!) as Map<String, dynamic>)['utc'] as int;
         clockUtc = clockSetTo;

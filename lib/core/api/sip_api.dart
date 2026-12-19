@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../model/controller_event.dart';
 import '../model/controller_models.dart';
 import '../model/program.dart';
 import '../transport/transport.dart';
@@ -49,6 +50,7 @@ class BridgeInfo {
 
   bool get canSetClock => features.contains('time_sync');
   bool get canInstallPackage => features.contains('package_update');
+  bool get hasEvents => features.contains('events');
 }
 
 /// Typed access to SIP over any [SipTransport].
@@ -125,6 +127,11 @@ class SipApi {
     final j = await _json('/api/log', query: {'date': d}) as List<dynamic>;
     return [for (final e in j) LogEntry(e as Map<String, dynamic>)];
   }
+
+  /// Journal entries after [after]; all of them when the journal is not [log] any more.
+  Future<EventPage> events({int after = 0, String log = '', int limit = 100}) async => EventPage(
+      await _json('/api/v1/events', query: {'after': '$after', 'log': log, 'limit': '$limit'})
+          as Map<String, dynamic>);
 
   Future<ConfigSnapshot> exportConfig() async =>
       ConfigSnapshot(await _json('/api/v1/config') as Map<String, dynamic>);

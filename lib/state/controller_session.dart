@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../core/api/sip_api.dart';
+import '../core/model/controller_event.dart';
 import '../core/model/controller_models.dart';
 import '../core/model/device_profile.dart';
 import '../core/model/program.dart';
@@ -118,6 +119,7 @@ class ControllerSession extends ChangeNotifier {
       state = SessionState.connected;
       _startPolling();
       await _checkClock(answeredAt);
+      await refreshEvents();
     } on SipAuthException {
       needsPassphrase = true;
       state = SessionState.failed;
@@ -183,8 +185,11 @@ class ControllerSession extends ChangeNotifier {
   void _startPolling() {
     _poll?.cancel();
     final every = kind == TransportKind.ble ? const Duration(seconds: 8) : const Duration(seconds: 4);
+    var n = 0;
     _poll = Timer.periodic(every, (_) {
-      if (!busy && state == SessionState.connected) refreshStatus(silent: true);
+      if (busy || state != SessionState.connected) return;
+      refreshStatus(silent: true);
+      if (++n % 8 == 0) refreshEvents();
     });
   }
 
@@ -243,6 +248,43 @@ class ControllerSession extends ChangeNotifier {
       busy = false;
       _notify();
     }
+  }
+
+  // ------------------------------------------------------------- events
+
+  /// Journal entries the user has not seen yet, newest first.
+  List<ControllerEvent> newEvents = [];
+
+  /// Fetches what happened since the last entry shown on this phone.
+  Future<void> refreshEvents() async {
+    if (!(bridge?.hasEvents ?? false)) return;
+    try {
+      final page = await api.events(after: profile.lastEventId, log: profile.eventsLog);
+      final known = page.log == profile.eventsLog ? profile.lastEventId : 0;
+      _eventsPage = page;
+      newEvents = [for (final e in page.events.reversed) if (e.id > known) e];
+      _notify();
+    } catch (_) {
+      // Not essential: the controller keeps them for the next time.
+    }
+  }
+
+  EventPage? _eventsPage;
+
+  /// The whole journal (newest first), for the history screen.
+  Future<List<ControllerEvent>> allEvents() async =>
+      (await api.events(limit: 300)).events.reversed.toList();
+
+  /// The user saw the new entries: do not show them again on this phone.
+  Future<void> markEventsSeen() async {
+    final page = _eventsPage;
+    newEvents = [];
+    _notify();
+    if (page == null) return;
+    profile
+      ..eventsLog = page.log
+      ..lastEventId = page.lastId;
+    if (!isDemo) await devices.upsert(profile);
   }
 
   // ------------------------------------------------------------- clock
