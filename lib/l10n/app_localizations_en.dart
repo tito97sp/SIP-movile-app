@@ -563,4 +563,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get about => 'About';
+
+  @override
+  String get statusOff => 'System off';
+
+  @override
+  String get statusWatering => 'Watering now';
+
+  @override
+  String get statusIdle => 'All quiet';
+
+  @override
+  String get statusIdleHint => 'No station is watering.';
+
+  @override
+  String nWaiting(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get stationsHeader => 'Stations';
+
+  @override
+  String get systemShort => 'System';
+
+  @override
+  String get stateOn => 'On';
+
+  @override
+  String get stateOff => 'Off';
+
+  @override
+  String get manualShort => 'Manual';
+
+  @override
+  String get autoShort => 'Automatic';
+
+  @override
+  String get noneShort => 'No delay';
 }

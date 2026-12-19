@@ -332,5 +332,24 @@
     }
   },
   "updateCheckFailed": "Could not check for updates. Is there an internet connection?",
-  "about": "About"
+  "about": "About",
+  "statusOff": "System off",
+  "statusWatering": "Watering now",
+  "statusIdle": "All quiet",
+  "statusIdleHint": "No station is watering.",
+  "nWaiting": "{count} waiting",
+  "@nWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stationsHeader": "Stations",
+  "systemShort": "System",
+  "stateOn": "On",
+  "stateOff": "Off",
+  "manualShort": "Manual",
+  "autoShort": "Automatic",
+  "noneShort": "No delay"
 }

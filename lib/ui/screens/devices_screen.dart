@@ -122,18 +122,34 @@ class _DeviceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final last = device.lastTransport;
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 4, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [c.primary, Color.lerp(c.primary, Colors.black, .25)!],
+                ),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(Icons.yard_outlined, color: c.onPrimary),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(device.name, style: Theme.of(context).textTheme.titleLarge),
+                Text(device.name, style: theme.textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
                 if (last != null)
                   Text(l.lastUsedVia(last == TransportKind.wifi ? l.wifi : l.bluetooth),
-                      style: Theme.of(context).textTheme.bodySmall),
+                      style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ]),
             ),
             PopupMenuButton<String>(
@@ -153,7 +169,7 @@ class _DeviceCard extends StatelessWidget {
               ],
             ),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           // The user explicitly picks the link (field requirement).
           Row(children: [
             Expanded(
@@ -177,7 +193,7 @@ class _DeviceCard extends StatelessWidget {
                 onTap: () => _open(context, TransportKind.ble),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
           ]),
         ]),
       ),
@@ -211,13 +227,23 @@ class _LinkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon), const SizedBox(width: 6), Text(label)]),
-      Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+    final child = Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 22),
+      const SizedBox(width: 10),
+      Flexible(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label),
+          Text(hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400)),
+        ]),
+      ),
     ]);
     final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(64)),
-      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(60)),
+      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
     );
     return highlighted
         ? FilledButton(style: style, onPressed: enabled ? onTap : null, child: child)
