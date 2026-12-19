@@ -5,6 +5,7 @@ import '../../core/model/controller_models.dart';
 import '../../state/controller_session.dart';
 import '../theme.dart';
 import '../util.dart';
+import '../widgets/package_card.dart';
 
 class StatusTab extends StatelessWidget {
   const StatusTab({super.key});
@@ -39,6 +40,7 @@ class StatusTab extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          const PackageCard(),
           _OverviewCard(settings: st, running: running, waiting: waiting, deviceTime: _fmtDeviceTime(st)),
           const SizedBox(height: 12),
           Row(

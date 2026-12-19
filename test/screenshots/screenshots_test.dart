@@ -9,6 +9,8 @@ import 'package:provider/provider.dart';
 import 'package:sip_mobile/app.dart';
 import 'package:sip_mobile/core/model/device_profile.dart';
 import 'package:sip_mobile/core/transport/transport.dart';
+import 'package:sip_mobile/core/update/firmware_service.dart';
+import 'package:sip_mobile/state/firmware_model.dart';
 import 'package:sip_mobile/state/devices_model.dart';
 import 'package:sip_mobile/state/update_model.dart';
 import 'package:sip_mobile/ui/screens/controller_screen.dart';
@@ -63,7 +65,7 @@ void main() {
       ];
   });
 
-  Future<void> pumpApp(WidgetTester tester, Widget home) async {
+  Future<void> pumpApp(WidgetTester tester, Widget home, {FirmwarePackage? package}) async {
     await tester.runAsync(loadFonts);
     debugDisableShadows = false; // soft shadows as on a phone
     addTearDown(() => debugDisableShadows = true);
@@ -75,6 +77,10 @@ void main() {
     await tester.pumpWidget(MultiProvider(providers: [
       ChangeNotifierProvider.value(value: devices),
       ChangeNotifierProvider(create: (_) => UpdateModel(supported: false)),
+      ChangeNotifierProvider(
+          create: (_) => FirmwareModel()
+            ..package = package
+            ..stage = package == null ? FirmwareStage.idle : FirmwareStage.ready),
     ], child: const SipApp()));
     await tester.pump(const Duration(seconds: 1));
     if (home is! SipApp) {
@@ -122,5 +128,15 @@ void main() {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await t.pump(const Duration(seconds: 1));
     await shot(t, '5_settings');
+  }, skip: !enabled);
+
+  testWidgets('controller update offered', (t) async {
+    fake
+      ..updateApi = true
+      ..fwv = '4.1.60'
+      ..statusOverride = {};
+    await pumpApp(t, controller(),
+        package: const FirmwarePackage(version: '4.1.62', sha256: '', size: 1, path: '/tmp/x'));
+    await shot(t, '6_controller_update');
   }, skip: !enabled);
 }

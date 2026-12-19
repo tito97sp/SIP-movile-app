@@ -177,5 +177,22 @@
   "stateOff": "Apagado",
   "manualShort": "Manual",
   "autoShort": "Automático",
-  "noneShort": "Sin retraso"
+  "noneShort": "Sin retraso",
+  "piUpdateAvailable": "Nueva versión del controlador: {version}",
+  "piUpdateCurrent": "Ahora tiene la {version}. La descargaste en el móvil y se instala sin internet.",
+  "piUpdateNow": "Actualizar",
+  "piUpdateConfirm": "Se instalará la versión {version} y el controlador se reiniciará. Si está regando, el riego se detendrá.",
+  "piUpdateBleHint": "Por Bluetooth tarda unos minutos.",
+  "piUploading": "Enviando al controlador… {percent} %",
+  "piInstalling": "Instalando…",
+  "piRestarting": "Instalando la versión {version}. El controlador se está reiniciando…",
+  "piUpdated": "Controlador actualizado a la versión {version}",
+  "piUpdateFailed": "No se pudo actualizar el controlador: {error}",
+  "clockSynced": "Hora del controlador ajustada con la del móvil ({diff})",
+  "checkPiUpdates": "Buscar versión del controlador",
+  "piPackageStored": "Versión para el controlador guardada: {version}",
+  "piPackageNone": "Ninguna versión del controlador guardada",
+  "piDownloading": "Descargando versión del controlador… {percent} %",
+  "piUpToDate": "Ya tienes la última versión del controlador ({version})",
+  "controllerUpdate": "Actualizar controlador"
 }

@@ -24,6 +24,9 @@ class UpdateModel extends ChangeNotifier {
   String error = '';
   bool dismissed = false;
 
+  /// Version the last check found on GitHub ('' = none): shown to help diagnose.
+  String latestSeen = '';
+
   bool get canSelfUpdate => supported && !kIsWeb && Platform.isAndroid;
   bool get showBanner =>
       !dismissed && (stage == UpdateStage.available || stage == UpdateStage.downloading ||
@@ -44,6 +47,7 @@ class UpdateModel extends ChangeNotifier {
     notifyListeners();
     try {
       final r = await _service.latest();
+      latestSeen = r?.version ?? '';
       if (r != null && currentVersion.isNotEmpty && UpdateService.compare(r.version, currentVersion) > 0) {
         release = r;
         stage = UpdateStage.available;

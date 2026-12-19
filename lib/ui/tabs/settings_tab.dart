@@ -6,6 +6,7 @@ import '../../core/model/controller_models.dart';
 import '../../core/storage/config_store.dart';
 import '../../core/transport/transport.dart';
 import '../../state/controller_session.dart';
+import '../../state/firmware_model.dart';
 import '../screens/options_screen.dart';
 import '../screens/stations_screen.dart';
 import '../theme.dart';
@@ -20,6 +21,7 @@ class SettingsTab extends StatelessWidget {
     final s = context.watch<ControllerSession>();
     final p = s.profile;
     final sc = SipColors.of(context);
+    final fw = context.watch<FirmwareModel?>();
     Widget header(String t) => SectionLabel(t);
     Widget group(List<Widget> rows) => GroupCard(indent: 70, children: rows);
     Widget badge(IconData icon, Color color) => IconBadge(icon: icon, bg: color, fg: Colors.white, size: 34);
@@ -98,6 +100,18 @@ class SettingsTab extends StatelessWidget {
             title: Text(s.kind == TransportKind.wifi ? '${p.ssid} · ${p.ip}:${p.port}' : p.bleName),
             subtitle: Text('${l.firmware}: ${s.options?.firmware ?? '-'}'),
           ),
+          if (fw != null)
+            ListTile(
+              leading: badge(Icons.system_update_alt_rounded, SipTones.blue),
+              title: Text(l.controllerUpdate),
+              subtitle: Text(fw.stage == FirmwareStage.downloading
+                  ? l.piDownloading('${(fw.progress * 100).round()}')
+                  : fw.package == null
+                  ? l.piPackageNone
+                  : l.piPackageStored(fw.package!.version)),
+              trailing: Icon(Icons.refresh_rounded, color: sc.ink2),
+              onTap: () => checkFirmware(context, fw),
+            ),
         ]),
         const SizedBox(height: 24),
       ],

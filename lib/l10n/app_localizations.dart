@@ -1162,6 +1162,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No delay'**
   String get noneShort;
+
+  /// No description provided for @piUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New controller version: {version}'**
+  String piUpdateAvailable(String version);
+
+  /// No description provided for @piUpdateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs {version}. The phone already downloaded it, no internet needed.'**
+  String piUpdateCurrent(String version);
+
+  /// No description provided for @piUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get piUpdateNow;
+
+  /// No description provided for @piUpdateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} will be installed and the controller will restart. Any watering in progress stops.'**
+  String piUpdateConfirm(String version);
+
+  /// No description provided for @piUpdateBleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Over Bluetooth it takes a few minutes.'**
+  String get piUpdateBleHint;
+
+  /// No description provided for @piUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to the controller… {percent}%'**
+  String piUploading(String percent);
+
+  /// No description provided for @piInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get piInstalling;
+
+  /// No description provided for @piRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing version {version}. The controller is restarting…'**
+  String piRestarting(String version);
+
+  /// No description provided for @piUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller updated to version {version}'**
+  String piUpdated(String version);
+
+  /// No description provided for @piUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the controller: {error}'**
+  String piUpdateFailed(String error);
+
+  /// No description provided for @clockSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller clock set from the phone ({diff})'**
+  String clockSynced(String diff);
+
+  /// No description provided for @checkPiUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check controller version'**
+  String get checkPiUpdates;
+
+  /// No description provided for @piPackageStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller version saved: {version}'**
+  String piPackageStored(String version);
+
+  /// No description provided for @piPackageNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No controller version saved'**
+  String get piPackageNone;
+
+  /// No description provided for @piDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading controller version… {percent}%'**
+  String piDownloading(String percent);
+
+  /// No description provided for @piUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the latest controller version ({version})'**
+  String piUpToDate(String version);
+
+  /// No description provided for @controllerUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update controller'**
+  String get controllerUpdate;
 }
 
 class _AppLocalizationsDelegate

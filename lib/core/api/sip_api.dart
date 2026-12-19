@@ -18,6 +18,12 @@ class SipApiException implements Exception {
   String toString() => 'SipApiException($status, $message)';
 }
 
+/// The controller has a different part of the upload than the phone sent.
+class SipUploadOffset implements Exception {
+  const SipUploadOffset(this.received);
+  final int received;
+}
+
 /// Identity returned by `/api/v1/info` (mobile_bridge plugin).
 class BridgeInfo {
   BridgeInfo(Map<String, dynamic> j)
@@ -25,13 +31,24 @@ class BridgeInfo {
         name = '${j['name'] ?? ''}',
         firmware = '${j['fwv'] ?? ''}',
         api = (j['api'] as num?)?.toInt() ?? 0,
-        passphraseRequired = (j['upas'] as num?)?.toInt() == 1;
+        passphraseRequired = (j['upas'] as num?)?.toInt() == 1,
+        features = [for (final f in (j['features'] as List? ?? const [])) '$f'],
+        clockUtc = ((j['clock'] as Map?)?['utc'] as num?)?.toInt(),
+        hasRtc = (j['clock'] as Map?)?['rtc'] == true;
 
   final String id;
   final String name;
   final String firmware;
   final int api;
   final bool passphraseRequired;
+  final List<String> features;
+
+  /// Controller clock (seconds since 1970, UTC) when it answered, if reported.
+  final int? clockUtc;
+  final bool hasRtc;
+
+  bool get canSetClock => features.contains('time_sync');
+  bool get canInstallPackage => features.contains('package_update');
 }
 
 /// Typed access to SIP over any [SipTransport].
@@ -157,6 +174,49 @@ class SipApi {
     }
     final cfg = j['config'];
     return cfg is Map<String, dynamic> ? ConfigSnapshot(cfg) : null;
+  }
+
+  // ------------------------------------------------- clock and SIP updates
+
+  Future<Map<String, dynamic>> _post(String path, {Map<String, String> query = const {}, required String body,
+      String contentType = 'application/json'}) async {
+    final res = await _call(path, method: 'POST', query: query, body: body, contentType: contentType);
+    Map<String, dynamic> j;
+    try {
+      j = jsonDecode(res.body) as Map<String, dynamic>;
+    } catch (_) {
+      throw SipApiException('HTTP ${res.status} on $path', res.status);
+    }
+    if (res.status != 200 || j['ok'] != true) {
+      if (res.status == 409 && j['received'] is num) throw SipUploadOffset((j['received'] as num).toInt());
+      throw SipApiException('${j['error'] ?? 'HTTP ${res.status}'}', res.status);
+    }
+    return j;
+  }
+
+  /// Sets the controller's clock (and its RTC, if it has one). Returns whether the RTC was written.
+  Future<bool> setClock(DateTime now) async {
+    final j = await _post('/api/v1/time', body: jsonEncode({'utc': now.millisecondsSinceEpoch ~/ 1000}));
+    return j['rtc'] == true;
+  }
+
+  /// Starts (or resumes) a package upload. Returns the bytes the controller already has.
+  Future<int> updateBegin(String version, int size, String sha256) async {
+    final j = await _post('/api/v1/update/begin',
+        body: jsonEncode({'version': version, 'size': size, 'sha256': sha256}));
+    return (j['received'] as num).toInt();
+  }
+
+  Future<int> updateChunk(int offset, List<int> bytes) async {
+    final j = await _post('/api/v1/update/chunk',
+        query: {'offset': '$offset'}, body: base64Encode(bytes), contentType: 'text/plain');
+    return (j['received'] as num).toInt();
+  }
+
+  /// Verifies and installs the uploaded package; SIP restarts right after answering.
+  Future<String> updateApply() async {
+    final j = await _post('/api/v1/update/apply', body: '{}');
+    return '${j['version'] ?? ''}';
   }
 
   /// Changes the SIP passphrase (needs the current one).

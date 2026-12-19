@@ -21,6 +21,18 @@ class FakeSip implements SipTransport {
   Map<String, dynamic> options = {'name': 'Farm', 'nbrd': 1, 'idd': 0, 'wl': 100, 'mas': 0, 'upas': 0};
   static const devt = 20000 * 86400 + 6 * 3600;
 
+  /// Firmware version, clock and the package/time API of newer bridges.
+  String fwv = '5.1';
+  bool updateApi = false;
+  int? clockUtc;
+  int? clockSetTo;
+  final upload = <int>[];
+  String? uploadSha;
+  int applied = 0;
+
+  /// Version reported after an install ("restart").
+  String fwvAfterApply = '';
+
   @override
   TransportKind get kind => TransportKind.wifi;
   @override
@@ -40,7 +52,13 @@ class FakeSip implements SipTransport {
     requests.add(r);
     final q = r.query;
     if (r.path == '/api/v1/info') {
-      return bridge ? _json({'api': 1, 'id': 'abc123', 'name': 'Farm', 'fwv': '5.1', 'upas': 0}) : const SipResponse(404, '');
+      return bridge
+          ? _json({
+              'api': 1, 'id': 'abc123', 'name': 'Farm', 'fwv': fwv, 'upas': 0,
+              if (updateApi) 'features': ['config_export', 'time_sync', 'package_update'],
+              if (clockUtc != null) 'clock': {'utc': clockUtc, 'utc_offset': 3600, 'rtc': true},
+            })
+          : const SipResponse(404, '');
     }
     if (passphrase.isNotEmpty && q['pw'] != passphrase) {
       return q.containsKey('pw') ? const SipResponse(401, '') : const SipResponse(303, '', location: '/login');
@@ -103,6 +121,25 @@ class FakeSip implements SipTransport {
         return _home;
       case '/sp':
         return _json({'result': q['pw'] == passphrase ? 1 : 2});
+      case '/api/v1/time' when updateApi:
+        clockSetTo = (jsonDecode(r.body!) as Map<String, dynamic>)['utc'] as int;
+        clockUtc = clockSetTo;
+        return _json({'ok': true, 'rtc': true});
+      case '/api/v1/update/begin' when updateApi:
+        final j = jsonDecode(r.body!) as Map<String, dynamic>;
+        if (j['sha256'] != uploadSha) upload.clear();
+        uploadSha = j['sha256'] as String;
+        return _json({'ok': true, 'received': upload.length});
+      case '/api/v1/update/chunk' when updateApi:
+        if (int.parse(q['offset']!) != upload.length) {
+          return SipResponse(409, jsonEncode({'ok': false, 'error': 'offset mismatch', 'received': upload.length}));
+        }
+        upload.addAll(base64Decode(r.body!));
+        return _json({'ok': true, 'received': upload.length});
+      case '/api/v1/update/apply' when updateApi:
+        applied++;
+        fwv = fwvAfterApply;
+        return _json({'ok': true, 'version': fwv, 'restarting': true});
     }
     return const SipResponse(404, 'not found');
   }
