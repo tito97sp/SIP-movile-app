@@ -4,6 +4,7 @@ import '../model/controller_event.dart';
 import '../model/controller_models.dart';
 import '../model/program.dart';
 import '../transport/transport.dart';
+import '../update/changelog.dart';
 
 class SipAuthException implements Exception {
   const SipAuthException();
@@ -51,6 +52,7 @@ class BridgeInfo {
   bool get canSetClock => features.contains('time_sync');
   bool get canInstallPackage => features.contains('package_update');
   bool get hasEvents => features.contains('events');
+  bool get hasChangelog => features.contains('changelog');
 }
 
 /// Typed access to SIP over any [SipTransport].
@@ -127,6 +129,10 @@ class SipApi {
     final j = await _json('/api/log', query: {'date': d}) as List<dynamic>;
     return [for (final e in j) LogEntry(e as Map<String, dynamic>)];
   }
+
+  /// What each SIP version changed, newest first: versions after [since] up to [until].
+  Future<Changelog> changelog({String since = '', String until = ''}) async => Changelog.fromJson(
+      await _json('/api/v1/changelog', query: {'since': since, 'until': until}) as Map<String, dynamic>);
 
   /// Journal entries after [after]; all of them when the journal is not [log] any more.
   Future<EventPage> events({int after = 0, String log = '', int limit = 100}) async => EventPage(

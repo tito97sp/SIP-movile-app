@@ -76,9 +76,32 @@ the secrets listed in `.github/workflows/build.yml`.
 
 ### Releases and in-app updates (Android)
 
-To publish a release, raise `version:` in `pubspec.yaml` (for example `1.1.0+1`) and merge into
-`main`. When `main` reaches a version that has no release yet, CI creates the tag `v1.1.0` and the
-release. Pushing a `v*` tag by hand does the same.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and versions
+[Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). Pull requests are squash-merged,
+so their title is the commit that counts (CI checks it):
+
+| Commit | Example | New version |
+|--------|---------|-------------|
+| `feat:` | `feat: avisos de lluvia` | minor (0.4.0 → 0.5.0) |
+| `fix:`, `perf:` | `fix(ble): reconectar tras reiniciar` | patch (0.4.0 → 0.4.1) |
+| `feat!:` or `BREAKING CHANGE:` in the body | `feat!: nuevo formato de configuración` | major (0.4.0 → 1.0.0) |
+| `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `style:`, `build:` | `docs: instalación` | none |
+
+On each push to `main`, CI works out the version with `tool/changelog.py`, creates the tag and the
+release with the changelog as its notes, and attaches `changelog.json`. `version:` in `pubspec.yaml`
+is only used by local builds. Pushing a `v*` tag by hand releases that version.
+
+```bash
+python3 tool/changelog.py next                    # next version (empty: nothing to release)
+python3 tool/changelog.py notes --version 0.5.0   # release notes in Markdown
+python3 tool/changelog_test.py
+```
+
+The changelog reaches the user three ways: the app bundles its own (`assets/changelog.json`,
+rewritten by CI) and shows *What's new* once after an update and from the menu; the update banner
+shows what the new APK brings; and for the controller, the phone keeps SIP's `changelog.json` with
+the downloaded package and the controller serves its own at `/api/v1/changelog`, so *See changes*
+works offline, before installing and after (also on the "updated" notice).
 
 CI builds `sip-riego-1.1.0.apk` and attaches it to a GitHub release. When the
 phone has internet, the app checks the latest release at start-up (or *menu › Check for updates*), shows

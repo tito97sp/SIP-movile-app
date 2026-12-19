@@ -15,6 +15,7 @@ import '../core/transport/ble_transport.dart';
 import '../core/transport/http_transport.dart';
 import '../core/transport/transport.dart';
 import '../core/transport/wifi_hotspot.dart';
+import '../core/update/changelog.dart';
 import '../core/update/firmware_service.dart';
 import '../core/update/update_service.dart';
 import 'devices_model.dart';
@@ -328,6 +329,9 @@ class ControllerSession extends ChangeNotifier {
   double packageProgress = 0;
   String packageError = '';
   String packageVersion = '';
+
+  /// Version the controller ran before the last package install.
+  String packageFrom = '';
   bool _restarting = false;
 
   /// Uploads [pkg] (resuming if the link dropped), installs it and waits for
@@ -338,6 +342,7 @@ class ControllerSession extends ChangeNotifier {
     _poll?.cancel();
     packageStage = PackageStage.uploading;
     packageVersion = pkg.version;
+    packageFrom = bridge?.firmware ?? '';
     packageProgress = 0;
     packageError = '';
     _notify();
@@ -408,6 +413,19 @@ class ControllerSession extends ChangeNotifier {
   /// Time SIP needs to go down before reconnecting makes sense.
   @visibleForTesting
   static Duration restartGrace = const Duration(seconds: 8);
+
+  /// What SIP versions after [from] up to [to] changed: from the controller
+  /// when it serves its history, plus [fallback] (the copy downloaded with the
+  /// package) for anything it lacks.
+  Future<Changelog> changelog(String from, String to, {Changelog fallback = Changelog.empty}) async {
+    var log = Changelog.empty;
+    if (bridge?.hasChangelog ?? false) {
+      try {
+        log = await api.changelog(since: from, until: to);
+      } catch (_) {}
+    }
+    return log.merge(fallback.between(from, to));
+  }
 
   void dismissPackageResult() {
     packageStage = PackageStage.idle;

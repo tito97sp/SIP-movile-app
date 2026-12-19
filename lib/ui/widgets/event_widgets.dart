@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/model/controller_event.dart';
+import '../../core/update/changelog.dart';
 import '../../state/controller_session.dart';
+import '../../state/firmware_model.dart';
 import '../theme.dart';
 import '../util.dart';
+import 'changelog_sheet.dart';
 
 String _when(DateTime utc) {
   final t = utc.toLocal();
@@ -79,11 +82,25 @@ class EventRow extends StatelessWidget {
               const SizedBox(height: 3),
               Text(d.body, style: TextStyle(fontSize: 13.5, color: p.ink2, height: 1.3)),
             ],
+            if (event.type == 'updated')
+              TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                onPressed: () => _showUpdateChanges(context, event),
+                child: Text(context.l.seeChanges),
+              ),
           ]),
         ),
       ]),
     );
   }
+}
+
+void _showUpdateChanges(BuildContext context, ControllerEvent e) {
+  final s = context.read<ControllerSession>();
+  final fw = Provider.of<FirmwareModel?>(context, listen: false);
+  showChangelog(context,
+      title: context.l.whatsNewPi,
+      log: s.changelog('${e.data['from'] ?? ''}', '${e.data['to'] ?? ''}', fallback: fw?.changelog ?? Changelog.empty));
 }
 
 /// Status tab: what happened since this phone last looked.
