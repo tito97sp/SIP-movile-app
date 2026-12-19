@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:sip_mobile/app.dart';
 import 'package:sip_mobile/core/model/device_profile.dart';
 import 'package:sip_mobile/core/transport/transport.dart';
+import 'package:sip_mobile/core/update/changelog.dart';
 import 'package:sip_mobile/core/update/firmware_service.dart';
 import 'package:sip_mobile/state/firmware_model.dart';
 import 'package:sip_mobile/state/devices_model.dart';
@@ -65,7 +66,8 @@ void main() {
       ];
   });
 
-  Future<void> pumpApp(WidgetTester tester, Widget home, {FirmwarePackage? package}) async {
+  Future<void> pumpApp(WidgetTester tester, Widget home,
+      {FirmwarePackage? package, Changelog piChangelog = Changelog.empty, UpdateModel? updates}) async {
     await tester.runAsync(loadFonts);
     debugDisableShadows = false; // soft shadows as on a phone
     addTearDown(() => debugDisableShadows = true);
@@ -76,10 +78,11 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(MultiProvider(providers: [
       ChangeNotifierProvider.value(value: devices),
-      ChangeNotifierProvider(create: (_) => UpdateModel(supported: false)),
+      ChangeNotifierProvider(create: (_) => updates ?? UpdateModel(supported: false)),
       ChangeNotifierProvider(
           create: (_) => FirmwareModel()
             ..package = package
+            ..changelog = piChangelog
             ..stage = package == null ? FirmwareStage.idle : FirmwareStage.ready),
     ], child: const SipApp()));
     await tester.pump(const Duration(seconds: 1));
@@ -152,5 +155,50 @@ void main() {
     await pumpApp(t, controller(),
         package: const FirmwarePackage(version: '4.1.62', sha256: '', size: 1, path: '/tmp/x'));
     await shot(t, '6_controller_update');
+  }, skip: !enabled);
+
+  Map<String, dynamic> rel(String v, String date, List<(String, String)> changes) => {
+        'version': v,
+        'date': date,
+        'changes': [for (final (t, text) in changes) {'type': t, 'text': text}],
+      };
+
+  testWidgets('what is new in the app', (t) async {
+    final updates = UpdateModel(supported: false)
+      ..currentVersion = '0.5.0'
+      ..whatsNew = Changelog.fromJson({
+        'releases': [
+          rel('0.5.0', '2026-12-19', [
+            ('feat', 'cambios de cada versión de la app y del controlador'),
+            ('feat', 'instalar la app en iPhone con SideStore'),
+            ('fix', 'la hora del controlador se corrige también por Bluetooth'),
+          ]),
+        ],
+      });
+    await pumpApp(t, const SipApp(), updates: updates);
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '8_whats_new');
+  }, skip: !enabled);
+
+  testWidgets('controller update changes', (t) async {
+    fake
+      ..updateApi = true
+      ..fwv = '4.1.62'
+      ..statusOverride = {};
+    await pumpApp(t, controller(),
+        package: const FirmwarePackage(version: '4.2.1', sha256: '', size: 1, path: '/tmp/x'),
+        piChangelog: Changelog.fromJson({
+          'releases': [
+            rel('4.2.1', '2026-12-22', [('fix', 'el sensor de lluvia ya no pausa los programas manuales')]),
+            rel('4.2.0', '2026-12-19', [
+              ('feat', 'el controlador cuenta qué cambia en cada versión'),
+              ('feat', 'diario de avisos para el móvil'),
+              ('perf', 'arranque más rápido en Raspberry Pi Zero'),
+            ]),
+          ],
+        }));
+    await t.tap(find.text('Ver cambios'));
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '9_controller_changes');
   }, skip: !enabled);
 }

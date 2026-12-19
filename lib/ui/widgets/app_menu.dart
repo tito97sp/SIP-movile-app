@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../state/firmware_model.dart';
 import '../../state/update_model.dart';
 import '../util.dart';
+import 'changelog_sheet.dart';
 
 /// Top-right menu of the controllers screen: updates and app version.
 class AppMenu extends StatelessWidget {
@@ -29,6 +30,9 @@ class AppMenu extends StatelessWidget {
             default:
               break; // the banner shows the new version
           }
+        } else if (v == 'whatsnew') {
+          await showChangelog(context,
+              title: l.whatsNewApp, log: Future.value(u.changelog.between('', u.currentVersion)));
         } else {
           showAboutDialog(
             context: context,
@@ -42,6 +46,7 @@ class AppMenu extends StatelessWidget {
         if (u.canSelfUpdate)
           PopupMenuItem(value: 'update', child: Text(l.checkUpdates)),
         PopupMenuItem(value: 'firmware', child: Text(l.checkPiUpdates)),
+        PopupMenuItem(value: 'whatsnew', child: Text(l.whatsNew)),
         PopupMenuItem(value: 'about', child: Text(l.about)),
       ],
     );

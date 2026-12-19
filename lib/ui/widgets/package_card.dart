@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/transport/transport.dart';
+import '../../core/update/changelog.dart';
 import '../../state/controller_session.dart';
 import '../../state/firmware_model.dart';
 import '../theme.dart';
 import '../util.dart';
+import 'changelog_sheet.dart';
 
 /// Offers the SIP version stored on the phone when the controller runs an
 /// older one, and shows the upload / install / restart progress.
@@ -49,6 +51,21 @@ class PackageCard extends StatelessWidget {
       if (v == null) return;
       if (!await confirm(context, l.piUpdateConfirm(v.version), action: l.piUpdateNow)) return;
       await s.installPackage(v);
+    }
+
+    void changes() {
+      if (done) {
+        final now = s.bridge?.firmware ?? s.packageVersion;
+        showChangelog(context,
+            title: l.whatsNewPi,
+            log: s.changelog(s.packageFrom, now, fallback: fw?.changelog ?? Changelog.empty),
+            fallbackText: fw?.package?.version == now ? fw!.package!.notes : '');
+      } else {
+        showChangelog(context,
+            title: l.piUpdateAvailable(pkg!.version),
+            log: Future.value((fw?.changelog ?? Changelog.empty).between(b!.firmware, pkg.version)),
+            fallbackText: pkg.notes);
+      }
     }
 
     return Container(
@@ -100,16 +117,17 @@ class PackageCard extends StatelessWidget {
             ),
           ),
         ],
-        if (offer || failed) ...[
+        if (offer || failed || done) ...[
           const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
-              onPressed: s.busy ? null : install,
-              icon: Icon(failed ? Icons.refresh_rounded : Icons.download_rounded, size: 18),
-              label: Text(failed ? l.retry : l.piUpdateNow),
-            ),
-          ),
+          OverflowBar(alignment: MainAxisAlignment.end, spacing: 4, children: [
+            if (offer || done) TextButton(onPressed: changes, child: Text(done ? l.whatsNew : l.seeChanges)),
+            if (offer || failed)
+              FilledButton.icon(
+                onPressed: s.busy ? null : install,
+                icon: Icon(failed ? Icons.refresh_rounded : Icons.download_rounded, size: 18),
+                label: Text(failed ? l.retry : l.piUpdateNow),
+              ),
+          ]),
         ],
       ]),
     );

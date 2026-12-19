@@ -20,6 +20,8 @@ jobs:
       version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags and commits since the last release
 
       - uses: actions/setup-java@v4
         with:
@@ -32,25 +34,33 @@ jobs:
           channel: stable
           cache: true
 
-      # A release is published for a v* tag, or when main reaches a pubspec version
-      # that has no release yet (bump "version:" in pubspec.yaml to ship one).
+      # Semantic versions from Conventional Commits (tool/changelog.py): a push to
+      # main with a feat: (minor), fix:/perf: (patch) or breaking change (major)
+      # since the last vX.Y.Z tag is released. docs:/chore:/ci:/test: publish
+      # nothing. A v* tag pushed by hand is released as that version.
       - name: Decide release
         id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=""
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             VERSION="${GITHUB_REF_NAME#v}"
           elif [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
-            V=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
-            if [ -n "$V" ] && ! gh release view "v$V" >/dev/null 2>&1 \
-               && [ -z "$(git ls-remote --tags origin "refs/tags/v$V")" ]; then
-              VERSION="$V"
-            fi
+            VERSION=$(python3 tool/changelog.py next)
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Release version: ${VERSION:-none}"
+
+      - name: Changelog
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 tool/changelog_test.py
+          # Bundled in the app for "What's new"; attached to the release for the update banner.
+          python3 tool/changelog.py json ${RELEASE_VERSION:+--version "$RELEASE_VERSION"} --out assets/changelog.json
+          if [ -n "$RELEASE_VERSION" ]; then
+            python3 tool/changelog.py notes --version "$RELEASE_VERSION" --out release-notes.md
+            cat release-notes.md
+          fi
 
       - run: flutter pub get
       - run: flutter analyze
@@ -104,12 +114,13 @@ jobs:
           PRERELEASE=""
           case "$VERSION" in *-*) PRERELEASE="--prerelease";; esac
           # The release may already exist if it was drafted on github.com with this tag.
+          cp assets/changelog.json changelog.json
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "sip-riego-$VERSION.apk" --clobber
+            gh release upload "$TAG" "sip-riego-$VERSION.apk" changelog.json --clobber
           else
             # On main this also creates the tag at the built commit.
-            gh release create "$TAG" "sip-riego-$VERSION.apk" --target "$GITHUB_SHA" \
-              --title "SIP Riego $VERSION" --generate-notes $PRERELEASE
+            gh release create "$TAG" "sip-riego-$VERSION.apk" changelog.json --target "$GITHUB_SHA" \
+              --title "SIP Riego $VERSION" --notes-file release-notes.md $PRERELEASE
           fi
 
       - uses: actions/upload-artifact@v4
@@ -130,6 +141,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # for the changelog
 
       - uses: subosito/flutter-action@v2
         with:
@@ -138,6 +151,11 @@ jobs:
           cache: true
 
       - run: flutter pub get
+
+      - name: Changelog
+        env:
+          RELEASE_VERSION: ${{ needs.android.outputs.version }}
+        run: python3 tool/changelog.py json ${RELEASE_VERSION:+--version "$RELEASE_VERSION"} --out assets/changelog.json
 
       - name: Build iOS (no code signing)
         env:

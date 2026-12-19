@@ -1,0 +1,51 @@
+{
+ "releases": [
+  {
+   "version": "0.4.0",
+   "date": "2026-12-19",
+   "changes": [
+    {
+     "type": "other",
+     "scope": "",
+     "text": "Avisos del controlador al conectar",
+     "pr": 3,
+     "breaking": false,
+     "breaking_note": ""
+    }
+   ]
+  },
+  {
+   "version": "0.3.0",
+   "date": "2026-12-19",
+   "changes": [
+    {
+     "type": "other",
+     "scope": "",
+     "text": "Actualizar la Raspberry desde el móvil y ponerla en hora",
+     "pr": 2,
+     "breaking": false,
+     "breaking_note": ""
+    }
+   ]
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-19",
+   "changes": [
+    {
+     "type": "other",
+     "scope": "",
+     "text": "Nuevo estilo propio para la app",
+     "pr": 1,
+     "breaking": false,
+     "breaking_note": ""
+    }
+   ]
+  },
+  {
+   "version": "0.1.0",
+   "date": "2026-12-13",
+   "changes": []
+  }
+ ]
+}

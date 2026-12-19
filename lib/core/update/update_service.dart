@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'changelog.dart';
+
 /// A published app release (GitHub "latest release" with an APK attached).
 class ReleaseInfo {
   const ReleaseInfo({
@@ -10,6 +12,7 @@ class ReleaseInfo {
     this.notes = '',
     this.sha256,
     this.size = 0,
+    this.changelogUrl = '',
   });
 
   final String version;
@@ -19,6 +22,26 @@ class ReleaseInfo {
   /// Hex digest published by GitHub for the asset, when available.
   final String? sha256;
   final int size;
+
+  /// `changelog.json` attached to the release ('' on older releases).
+  final String changelogUrl;
+}
+
+/// URL of the `changelog.json` asset of a GitHub release ('' when absent).
+String changelogAssetUrl(Map<String, dynamic> release) {
+  final assets = (release['assets'] as List? ?? const []).cast<Map<String, dynamic>>();
+  final a = assets.where((a) => a['name'] == 'changelog.json').firstOrNull;
+  return a == null ? '' : '${a['browser_download_url']}';
+}
+
+/// Downloads a release's `changelog.json`; [Changelog.empty] when there is
+/// none. Throws on network errors.
+Future<Changelog> fetchChangelog(http.Client client, String url) async {
+  if (url.isEmpty) return Changelog.empty;
+  final res = await client.get(Uri.parse(url), headers: {'User-Agent': 'sip-mobile-app'})
+      .timeout(const Duration(seconds: 10));
+  if (res.statusCode != 200) throw http.ClientException('HTTP ${res.statusCode}');
+  return Changelog.parse(utf8.decode(res.bodyBytes));
 }
 
 /// Looks for a newer APK in the repository's GitHub releases.
@@ -55,8 +78,13 @@ class UpdateService {
       notes: '${j['body'] ?? ''}',
       sha256: digest != null && digest.startsWith('sha256:') ? digest.substring(7) : null,
       size: (apk['size'] as num?)?.toInt() ?? 0,
+      changelogUrl: changelogAssetUrl(j),
     );
   }
+
+  /// What changed up to [r] (newest first); empty when the release has no
+  /// changelog.json. Throws on network errors.
+  Future<Changelog> changelog(ReleaseInfo r) => fetchChangelog(_client, r.changelogUrl);
 
   /// "v1.2.3" → "1.2.3"; drops any "+build" suffix.
   static String normalize(String v) => v.trim().replaceFirst(RegExp('^[vV]'), '').split('+').first;

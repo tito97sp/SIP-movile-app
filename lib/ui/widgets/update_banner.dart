@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../state/update_model.dart';
 import '../util.dart';
+import 'changelog_sheet.dart';
 
 /// "New version available" card with download progress.
 class UpdateBanner extends StatelessWidget {
@@ -26,10 +27,6 @@ class UpdateBanner extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Text(l.updateAvailable(r.version), style: Theme.of(context).textTheme.titleMedium)),
           ]),
-          if (r.notes.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(r.notes.trim(), maxLines: 6, overflow: TextOverflow.ellipsis),
-          ],
           const SizedBox(height: 12),
           if (u.stage == UpdateStage.downloading) ...[
             LinearProgressIndicator(value: u.progress / 100),
@@ -41,6 +38,14 @@ class UpdateBanner extends StatelessWidget {
             Text(l.updateFailed(u.error), style: TextStyle(color: Theme.of(context).colorScheme.error)),
           if (!busy)
             OverflowBar(alignment: MainAxisAlignment.end, children: [
+              if (u.releaseChangelog.hasChanges || r.notes.trim().isNotEmpty)
+                TextButton(
+                  onPressed: () => showChangelog(context,
+                      title: l.updateAvailable(r.version),
+                      log: Future.value(u.releaseChangelog),
+                      fallbackText: r.notes),
+                  child: Text(l.seeChanges),
+                ),
               TextButton(onPressed: u.dismiss, child: Text(l.later)),
               FilledButton.icon(
                 onPressed: u.install,
@@ -51,5 +56,33 @@ class UpdateBanner extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// Shows once, after the app was updated, what the new version(s) brought.
+class WhatsNewGate extends StatefulWidget {
+  const WhatsNewGate({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<WhatsNewGate> createState() => _WhatsNewGateState();
+}
+
+class _WhatsNewGateState extends State<WhatsNewGate> {
+  bool _shown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = context.watch<UpdateModel>();
+    if (!_shown && u.whatsNew.hasChanges) {
+      _shown = true;
+      final l = context.l;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await showChangelog(context, title: l.whatsNewApp, log: Future.value(u.whatsNew), action: l.gotIt);
+        await u.markWhatsNewSeen();
+      });
+    }
+    return widget.child;
   }
 }

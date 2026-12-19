@@ -19,7 +19,8 @@ class DevicesScreen extends StatelessWidget {
     final l = context.l;
     final model = context.watch<DevicesModel>();
     final devices = model.devices;
-    return Scaffold(
+    return WhatsNewGate(
+        child: Scaffold(
       appBar: AppBar(title: Text(l.controllers), actions: const [AppMenu()]),
       body: !model.loaded
           ? const Center(child: CircularProgressIndicator())
@@ -46,7 +47,7 @@ class DevicesScreen extends StatelessWidget {
               icon: const Icon(Icons.add),
               label: Text(l.addController),
             ),
-    );
+    ));
   }
 
   static Future<void> _add(BuildContext context) async {

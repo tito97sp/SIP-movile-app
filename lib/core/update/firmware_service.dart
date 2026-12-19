@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import 'changelog.dart';
 import 'update_service.dart';
 
 /// A SIP release package for the Raspberry Pi (`sip-X.Y.Z.tar.gz`).
@@ -17,6 +18,7 @@ class FirmwarePackage {
     this.url = '',
     this.notes = '',
     this.path = '',
+    this.changelogUrl = '',
   });
 
   final String version;
@@ -30,11 +32,21 @@ class FirmwarePackage {
   /// Local file once downloaded.
   final String path;
 
-  FirmwarePackage withPath(String p) =>
-      FirmwarePackage(version: version, sha256: sha256, size: size, url: url, notes: notes, path: p);
+  /// `changelog.json` of the release ('' on releases made before it existed).
+  final String changelogUrl;
 
-  Map<String, dynamic> toJson() =>
-      {'version': version, 'sha256': sha256, 'size': size, 'url': url, 'notes': notes, 'path': path};
+  FirmwarePackage withPath(String p) => FirmwarePackage(
+      version: version, sha256: sha256, size: size, url: url, notes: notes, path: p, changelogUrl: changelogUrl);
+
+  Map<String, dynamic> toJson() => {
+        'version': version,
+        'sha256': sha256,
+        'size': size,
+        'url': url,
+        'notes': notes,
+        'path': path,
+        'changelogUrl': changelogUrl,
+      };
 
   factory FirmwarePackage.fromJson(Map<String, dynamic> j) => FirmwarePackage(
         version: '${j['version'] ?? ''}',
@@ -43,6 +55,7 @@ class FirmwarePackage {
         url: '${j['url'] ?? ''}',
         notes: '${j['notes'] ?? ''}',
         path: '${j['path'] ?? ''}',
+        changelogUrl: '${j['changelogUrl'] ?? ''}',
       );
 }
 
@@ -82,6 +95,7 @@ class FirmwareService {
       notes: '${j['body'] ?? ''}',
       sha256: digest.startsWith('sha256:') ? digest.substring(7) : '',
       size: (pkg['size'] as num?)?.toInt() ?? 0,
+      changelogUrl: changelogAssetUrl(j),
     );
   }
 
@@ -106,13 +120,35 @@ class FirmwareService {
       throw const FormatException('checksum mismatch');
     }
     await file.writeAsBytes(data, flush: true);
+    // The history travels with the package, to tell on a controller without
+    // internet what the update brings. Optional: older releases have none.
+    try {
+      final log = await fetchChangelog(_client, p.changelogUrl);
+      if (!log.isEmpty) await File('${dir.path}/changelog.json').writeAsString(jsonEncode(log.toJson()));
+    } catch (_) {}
     final stored = FirmwarePackage(
-        version: p.version, sha256: sum, size: data.length, url: p.url, notes: p.notes, path: file.path);
+        version: p.version,
+        sha256: sum,
+        size: data.length,
+        url: p.url,
+        notes: p.notes,
+        path: file.path,
+        changelogUrl: p.changelogUrl);
     await File('${dir.path}/package.json').writeAsString(jsonEncode(stored.toJson()));
     await for (final f in dir.list()) {
       if (f is File && f.path != file.path && f.path.endsWith('.tar.gz')) await f.delete();
     }
     return stored;
+  }
+
+  /// SIP's release history downloaded with the stored package.
+  Future<Changelog> storedChangelog() async {
+    try {
+      final dir = await _dir();
+      return Changelog.parse(await File('${dir.path}/changelog.json').readAsString());
+    } catch (_) {
+      return Changelog.empty;
+    }
   }
 
   /// The package kept on the phone, if its file is still there.

@@ -34,6 +34,9 @@ class FakeSip implements SipTransport {
   List<Map<String, dynamic>>? events;
   String eventsLog = 'L1';
 
+  /// /api/v1/changelog answer; null = older bridge without it.
+  Map<String, dynamic>? changelog;
+
   /// Version reported after an install ("restart").
   String fwvAfterApply = '';
 
@@ -63,6 +66,7 @@ class FakeSip implements SipTransport {
                 'config_export',
                 if (updateApi) ...['time_sync', 'package_update'],
                 if (events != null) 'events',
+                if (changelog != null) 'changelog',
               ],
               if (clockUtc != null) 'clock': {'utc': clockUtc, 'utc_offset': 3600, 'rtc': true},
             })
@@ -136,6 +140,8 @@ class FakeSip implements SipTransport {
           'last_id': events!.isEmpty ? 0 : events!.last['id'],
           'events': [for (final e in events!) if ((e['id'] as int) > after) e],
         });
+      case '/api/v1/changelog' when changelog != null:
+        return _json({'ok': true, 'version': fwv, ...changelog!});
       case '/api/v1/time' when updateApi:
         clockSetTo = (jsonDecode(r.body!) as Map<String, dynamic>)['utc'] as int;
         clockUtc = clockSetTo;
