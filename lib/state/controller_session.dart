@@ -228,7 +228,7 @@ class ControllerSession extends ChangeNotifier {
           await refreshStatus();
           return;
         } on TransportException {
-          if (busy) return; // the command on its way reports its own error
+          if (busy || updating) return; // the command or the update handles its own errors
           if (++misses < _maxMisses) continue;
           if (!_disposed && t == _transport && state == SessionState.connected) await connect();
           return;
