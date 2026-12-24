@@ -36,7 +36,8 @@ is saved and no hardware is needed: useful to learn the app or show it to someon
 | Tab | What you can do |
 |---|---|
 | Status | System on/off, rain delay, manual mode, start/stop single stations with a duration, *Stop all*, live state of every station (polls every 4 s on Wi-Fi, 8 s on BLE) |
-| Programs | List, enable/disable, run now, create/edit/delete (weekdays, even/odd days, every N days, repeats within the day, single or per-station durations) |
+| Programs | *List*: enable/disable, run now, create/edit/delete (weekdays, even/odd days, every N days, repeats within the day, single or per-station durations) |
+| Programs › Calendar | Day timeline like the SIP home page: one row per station, solid blocks for what was watered and striped ones for what the programs will water; previous/next day or any date, tap a station for the exact times |
 | Run once | Water selected stations now, in sequence |
 | Log | Watering history by day, clear log |
 | Settings | Controller options, station names/flags, change passphrase, export/apply configuration files, connection info |

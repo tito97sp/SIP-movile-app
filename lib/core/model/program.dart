@@ -72,6 +72,27 @@ class Program {
   void setWeekday(int i, bool on) =>
       dayMask = on ? (dayMask | (1 << i)) : (dayMask & ~(1 << i));
 
+  /// Whether SIP considers this program on [date] (same rules as its `prog_match`).
+  bool runsOnDay(DateTime date) {
+    if (!enabled) return false;
+    if (isInterval) {
+      final days = DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/ 86400000;
+      return intervalDays > 0 && days % intervalDays == dayMask;
+    }
+    if (!weekday(date.weekday - 1)) return false;
+    return switch (type) {
+      'evendays' => date.day.isEven,
+      'odddays' => date.day.isOdd && date.day != 31 && !(date.month == 2 && date.day == 29),
+      _ => true,
+    };
+  }
+
+  /// Whether a run is due at [minute] of a day it runs on.
+  bool startsAtMinute(int minute) {
+    if (minute < startMin || minute >= stopMin) return false;
+    return cycleMin == 0 ? minute == startMin : (minute - startMin) % cycleMin == 0;
+  }
+
   bool stationSelected(int sid) {
     final m = stationMask;
     final b = sid ~/ 8;

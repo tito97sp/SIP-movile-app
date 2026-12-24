@@ -195,6 +195,25 @@
   "stations": "Stations",
   "durationEach": "Duration of each station (minutes)",
   "daysShort": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+  "viewList": "List",
+  "viewCalendar": "Calendar",
+  "calToday": "Today",
+  "calPrevDay": "Previous day",
+  "calNextDay": "Next day",
+  "calDone": "Watered",
+  "calPlanned": "Planned",
+  "calNone": "No watering on this day",
+  "calSystemOff": "The system is off: programs will not water.",
+  "calManual": "In manual mode programs do not water.",
+  "calLogOff": "Could not read what was already watered.",
+  "calRain": "Rain delay until {time}: only stations that ignore rain will water.",
+  "@calRain": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "errEndBeforeStart": "End time must be later than start time.",
   "errNoStations": "Select at least one station.",
   "errBadInterval": "The interval must be at least 1 day.",

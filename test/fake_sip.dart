@@ -21,6 +21,9 @@ class FakeSip implements SipTransport {
   Map<String, dynamic> options = {'name': 'Farm', 'nbrd': 1, 'idd': 0, 'wl': 100, 'mas': 0, 'upas': 0};
   static const devt = 20000 * 86400 + 6 * 3600;
 
+  /// Records of /api/log; null = one manual watering on any day.
+  List<Map<String, dynamic>>? log;
+
   /// Firmware version, clock and the package/time API of newer bridges.
   String fwv = '5.1';
   bool updateApi = false;
@@ -93,6 +96,7 @@ class FakeSip implements SipTransport {
       case '/jp':
         return _json({'nprogs': pd.length, 'pd': pd});
       case '/api/log':
+        if (log case final log?) return _json([for (final e in log) if (e['date'] == q['date']) e]);
         return _json([{'program': 'Manual', 'station': 2, 'duration': '05:00', 'start': '06:00:00', 'date': q['date']}]);
       case '/api/v1/config':
         if (r.method == 'POST') {

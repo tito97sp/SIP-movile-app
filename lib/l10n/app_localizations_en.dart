@@ -356,6 +356,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daysShort => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
 
   @override
+  String get viewList => 'List';
+
+  @override
+  String get viewCalendar => 'Calendar';
+
+  @override
+  String get calToday => 'Today';
+
+  @override
+  String get calPrevDay => 'Previous day';
+
+  @override
+  String get calNextDay => 'Next day';
+
+  @override
+  String get calDone => 'Watered';
+
+  @override
+  String get calPlanned => 'Planned';
+
+  @override
+  String get calNone => 'No watering on this day';
+
+  @override
+  String get calSystemOff => 'The system is off: programs will not water.';
+
+  @override
+  String get calManual => 'In manual mode programs do not water.';
+
+  @override
+  String get calLogOff => 'Could not read what was already watered.';
+
+  @override
+  String calRain(String time) {
+    return 'Rain delay until $time: only stations that ignore rain will water.';
+  }
+
+  @override
   String get errEndBeforeStart => 'End time must be later than start time.';
 
   @override

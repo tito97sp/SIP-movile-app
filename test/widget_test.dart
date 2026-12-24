@@ -48,6 +48,35 @@ void main() {
     await tester.tap(find.text('Programs').last);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Riego mañana'), findsOneWidget);
+    // The calendar shows a day of waterings and moves between days.
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    await tester.tap(find.text('Calendar'));
+    await settle();
+    await tester.tap(find.byTooltip('Previous day'));
+    await settle();
+    expect(find.text('Watered'), findsOneWidget);
+    expect(find.text('Planned'), findsNothing);
+    await tester.tap(find.text('Huerta'));
+    await settle();
+    expect(find.text('06:45 – 07:00'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 100));
+    await settle();
+    // "Invernadero" runs every other day: one of the next two has it.
+    await tester.tap(find.text('Today'));
+    await settle();
+    await tester.tap(find.byTooltip('Next day'));
+    await settle();
+    if (find.text('Planned').evaluate().isEmpty) {
+      await tester.tap(find.byTooltip('Next day'));
+      await settle();
+    }
+    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Watered'), findsNothing);
     expect(store.saved, isEmpty);
     // Leave the screen so the session (and its polling timer) is disposed.
     await tester.pageBack();
