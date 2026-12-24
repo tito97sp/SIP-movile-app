@@ -185,13 +185,44 @@ class ControllerSession extends ChangeNotifier {
 
   void _startPolling() {
     _poll?.cancel();
-    final every = kind == TransportKind.ble ? const Duration(seconds: 8) : const Duration(seconds: 4);
+    final every = pollEvery ?? Duration(seconds: kind == TransportKind.ble ? 8 : 4);
     var n = 0;
     _poll = Timer.periodic(every, (_) {
-      if (busy || state != SessionState.connected) return;
-      refreshStatus(silent: true);
+      if (busy || _polling || state != SessionState.connected) return;
+      _pollStatus();
       if (++n % 8 == 0) refreshEvents();
     });
+  }
+
+  @visibleForTesting
+  static Duration? pollEvery;
+
+  /// Unanswered polls in a row before the link counts as dead.
+  static const _maxMisses = 2;
+  bool _polling = false;
+
+  /// Bluetooth can stay linked to a controller whose SIP was restarted, with
+  /// nobody answering: without this the screen kept showing old values.
+  Future<void> _pollStatus() async {
+    _polling = true;
+    final t = _transport;
+    try {
+      for (var misses = 0; !_disposed && t == _transport && state == SessionState.connected;) {
+        try {
+          await refreshStatus();
+          return;
+        } on TransportException {
+          if (busy) return; // the command on its way reports its own error
+          if (++misses < _maxMisses) continue;
+          if (!_disposed && t == _transport && state == SessionState.connected) await connect();
+          return;
+        } catch (_) {
+          return; // it answered, with an error: the link works
+        }
+      }
+    } finally {
+      _polling = false;
+    }
   }
 
   Future<void> _closeTransport() async {
@@ -210,15 +241,11 @@ class ControllerSession extends ChangeNotifier {
 
   // ------------------------------------------------------------- data
 
-  Future<void> refreshStatus({bool silent = false}) async {
-    try {
-      settings = await api.settings();
-      stations = await api.stationStatus();
-      _notify();
-      unawaited(_syncClockIfIdle());
-    } catch (e) {
-      if (!silent) rethrow;
-    }
+  Future<void> refreshStatus() async {
+    settings = await api.settings();
+    stations = await api.stationStatus();
+    _notify();
+    unawaited(_syncClockIfIdle());
   }
 
   Future<void> refreshAll() async {

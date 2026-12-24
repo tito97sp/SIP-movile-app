@@ -46,8 +46,17 @@ class FakeSip implements SipTransport {
   Stream<void> get onDisconnected => _drop.stream;
   void dropLink() => _drop.add(null);
 
+  /// SIP was restarted: nobody answers on this link until the app reconnects.
+  bool stale = false;
+  int connects = 0;
+
   @override
-  Future<void> connect() async => connected = true;
+  Future<void> connect() async {
+    connected = true;
+    stale = false;
+    connects++;
+  }
+
   @override
   Future<void> close() async => connected = false;
 
@@ -56,6 +65,7 @@ class FakeSip implements SipTransport {
 
   @override
   Future<SipResponse> send(SipRequest r) async {
+    if (stale) throw const TransportException(TransportError.timeout);
     requests.add(r);
     final q = r.query;
     if (r.path == '/api/v1/info') {

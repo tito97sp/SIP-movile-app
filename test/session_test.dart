@@ -88,4 +88,21 @@ void main() {
     expect(s.state, SessionState.disconnected);
     s.dispose();
   });
+
+  test('a controller that stops answering is reconnected', () async {
+    ControllerSession.pollEvery = const Duration(milliseconds: 20);
+    addTearDown(() => ControllerSession.pollEvery = null);
+    final fake = FakeSip();
+    final s = session(fake, DeviceProfile(key: 'k4', name: 'Farm'));
+    await s.connect();
+    expect(fake.connects, 1);
+    fake
+      ..stale = true
+      ..en = 0;
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(fake.connects, 2);
+    expect(s.state, SessionState.connected);
+    expect(s.settings!.enabled, isFalse);
+    s.dispose();
+  });
 }
