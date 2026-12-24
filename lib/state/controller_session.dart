@@ -91,7 +91,13 @@ class ControllerSession extends ChangeNotifier {
 
   // ------------------------------------------------------------- connection
 
-  Future<void> connect() async {
+  Future<void>? _connecting;
+
+  /// Opens the link again. Calls made meanwhile share the same attempt: the
+  /// upload and the user or the polling may notice a dead link at once.
+  Future<void> connect() => _connecting ??= _connect().whenComplete(() => _connecting = null);
+
+  Future<void> _connect() async {
     state = SessionState.connecting;
     error = null;
     needsPassphrase = false;

@@ -41,6 +41,25 @@ void main() {
   ControllerSession session(FakeSip fake, DeviceProfile p) => ControllerSession(
       profile: p, kind: TransportKind.wifi, devices: devices, configs: configs, transportFactory: () => fake);
 
+  test('simultaneous reconnections share one attempt', () async {
+    var opened = 0;
+    final s = ControllerSession(
+        profile: DeviceProfile(key: 'k1', name: 'Farm'),
+        kind: TransportKind.wifi,
+        devices: devices,
+        configs: configs,
+        transportFactory: () {
+          opened++;
+          return FakeSip();
+        });
+    await Future.wait([s.connect(), s.connect()]);
+    expect(opened, 1);
+    expect(s.state, SessionState.connected);
+    await s.connect();
+    expect(opened, 2);
+    s.dispose();
+  });
+
   test('connect loads everything, caches config and remembers the link', () async {
     final p = DeviceProfile(key: 'k1', name: 'Farm');
     final s = session(FakeSip(), p);
