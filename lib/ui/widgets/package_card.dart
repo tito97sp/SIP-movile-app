@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/transport/transport.dart';
 import '../../core/update/changelog.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/controller_session.dart';
 import '../../state/firmware_model.dart';
 import '../theme.dart';
@@ -38,13 +39,12 @@ class PackageCard extends StatelessWidget {
           l.piUpdateAvailable(pkg!.version),
           '${l.piUpdateCurrent(b!.firmware)}${s.kind == TransportKind.ble ? ' ${l.piUpdateBleHint}' : ''}',
         ),
-      PackageStage.uploading => (l.piUpdateAvailable(s.packageVersion), l.piUploading('${(s.packageProgress * 100).round()}')),
-      PackageStage.installing => (l.piUpdateAvailable(s.packageVersion), l.piInstalling),
-      PackageStage.restarting => (l.piUpdateAvailable(s.packageVersion), l.piRestarting(s.packageVersion)),
+      PackageStage.uploading ||
+      PackageStage.installing ||
+      PackageStage.restarting => (l.piUpdateAvailable(s.packageVersion), _progressText(l, s)),
       PackageStage.done => (l.piUpdated(s.bridge?.firmware ?? s.packageVersion), null),
       PackageStage.failed => (l.piUpdateFailed(s.packageError), null),
     };
-    final working = !offer && !done && !failed;
 
     Future<void> install() async {
       final v = pkg ?? fw?.package;
@@ -105,17 +105,13 @@ class PackageCard extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             ),
         ]),
-        if (working) ...[
+        if (s.updating) ...[
           const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: stage == PackageStage.uploading ? s.packageProgress : null,
-              minHeight: 6,
-              color: p.accent,
-              backgroundColor: p.accentSoft,
-            ),
-          ),
+          _ProgressBar(session: s),
+          if (stage == PackageStage.uploading) ...[
+            const SizedBox(height: 10),
+            Text(l.piKeepUsing, style: TextStyle(fontSize: 13, color: p.ink2, height: 1.3)),
+          ],
         ],
         if (offer || failed || done) ...[
           const SizedBox(height: 12),
@@ -132,4 +128,43 @@ class PackageCard extends StatelessWidget {
       ]),
     );
   }
+}
+
+String _progressText(AppLocalizations l, ControllerSession s) => switch (s.packageStage) {
+      PackageStage.uploading => l.piUploading('${(s.packageProgress * 100).round()}'),
+      PackageStage.installing => l.piInstalling,
+      _ => l.piRestarting(s.packageVersion),
+    };
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.session});
+  final ControllerSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SipColors.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: LinearProgressIndicator(
+        value: session.packageStage == PackageStage.uploading ? session.packageProgress : null,
+        minHeight: 6,
+        color: p.accent,
+        backgroundColor: p.accentSoft,
+      ),
+    );
+  }
+}
+
+/// One line and a bar with the progress of a running update.
+class UpdateProgress extends StatelessWidget {
+  const UpdateProgress({super.key, required this.session});
+  final ControllerSession session;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(_progressText(context.l, session),
+            style: TextStyle(fontSize: 13.5, color: SipColors.of(context).ink2, height: 1.3)),
+        const SizedBox(height: 8),
+        _ProgressBar(session: session),
+      ]);
 }

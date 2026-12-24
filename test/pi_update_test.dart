@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -88,6 +89,7 @@ void main() {
     setUp(() {
       devices = DevicesModel(MemoryDeviceStore(), MemoryConfigStore());
       ControllerSession.restartGrace = Duration.zero;
+      ControllerSession.retryDelay = Duration.zero;
     });
 
     ControllerSession session(FakeSip fake) => ControllerSession(
@@ -149,6 +151,83 @@ void main() {
       expect(fake.applied, 1);
       expect(s.bridge!.firmware, '4.1.62');
       expect(s.state, SessionState.connected);
+      expect(s.busy, isFalse);
+      s.dispose();
+    });
+
+    test('the controller can be used during the upload, not while it restarts', () async {
+      final f = File('${tmp.path}/sip.tar.gz')..writeAsBytesSync(pkgBytes);
+      final chunk = Completer<void>(), apply = Completer<void>();
+      final fake = FakeSip()
+        ..updateApi = true
+        ..fwv = '4.1.60'
+        ..fwvAfterApply = '4.1.62';
+      fake.before = (r) async {
+        if (r.path == '/api/v1/update/chunk') await chunk.future;
+        if (r.path == '/api/v1/update/apply') await apply.future;
+      };
+      final s = session(fake);
+      await s.connect();
+      final installing = s.installPackage(
+          FirmwarePackage(version: '4.1.62', sha256: pkgSha, size: pkgBytes.length, path: f.path));
+      while (!fake.requests.any((r) => r.path == '/api/v1/update/chunk')) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      expect(s.packageStage, PackageStage.uploading);
+      expect(s.busy, isFalse);
+      await s.run((api) => api.setRainDelay(5));
+      expect(fake.rd, 5);
+
+      chunk.complete();
+      while (fake.requests.last.path != '/api/v1/update/apply') {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      expect(s.busy, isTrue);
+      await expectLater(s.run((api) => api.setRainDelay(0)), throwsA(isA<ControllerRestartingException>()));
+      apply.complete();
+      await installing;
+      expect(s.packageStage, PackageStage.done);
+      expect(s.busy, isFalse);
+      s.dispose();
+    });
+
+    test('reconnects and resumes when the link drops during the upload', () async {
+      final f = File('${tmp.path}/sip.tar.gz')..writeAsBytesSync(pkgBytes);
+      var drops = 2;
+      final fake = FakeSip()
+        ..updateApi = true
+        ..fwv = '4.1.60'
+        ..fwvAfterApply = '4.1.62';
+      fake.before = (r) async {
+        if (r.path == '/api/v1/update/chunk' && drops > 0) {
+          drops--;
+          fake.dropLink();
+          await Future<void>.delayed(Duration.zero);
+          throw const TransportException(TransportError.unreachable);
+        }
+      };
+      final s = session(fake);
+      await s.connect();
+      await s.installPackage(
+          FirmwarePackage(version: '4.1.62', sha256: pkgSha, size: pkgBytes.length, path: f.path));
+      expect(s.packageError, '');
+      expect(s.packageStage, PackageStage.done);
+      expect(fake.upload, pkgBytes);
+      s.dispose();
+    });
+
+    test('gives up on a dead link without closing the controller', () async {
+      final f = File('${tmp.path}/sip.tar.gz')..writeAsBytesSync(pkgBytes);
+      final fake = FakeSip()
+        ..updateApi = true
+        ..fwv = '4.1.60';
+      final s = session(fake);
+      await s.connect();
+      fake.before = (_) async => throw const TransportException(TransportError.unreachable);
+      await s.installPackage(
+          FirmwarePackage(version: '4.1.62', sha256: pkgSha, size: pkgBytes.length, path: f.path));
+      expect(s.packageStage, PackageStage.failed);
+      expect(s.state, SessionState.disconnected);
       expect(s.busy, isFalse);
       s.dispose();
     });
