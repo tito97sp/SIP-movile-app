@@ -25,6 +25,13 @@ enum SessionState { connecting, connected, failed, disconnected }
 /// Installing a SIP package on the controller.
 enum PackageStage { idle, uploading, installing, restarting, done, failed }
 
+/// A command was sent while SIP installs an update and restarts.
+class ControllerRestartingException implements Exception {
+  const ControllerRestartingException();
+  @override
+  String toString() => 'ControllerRestartingException';
+}
+
 /// One live connection to one controller, plus the data shown on screen.
 class ControllerSession extends ChangeNotifier {
   ControllerSession({
@@ -45,7 +52,10 @@ class ControllerSession extends ChangeNotifier {
 
   SessionState state = SessionState.connecting;
   Object? error;
-  bool busy = false;
+
+  /// Controls are off: a command is on its way, or SIP is restarting.
+  bool get busy => _working || restarting;
+  bool _working = false;
   bool needsPassphrase = false;
 
   SipApi? _api;
@@ -81,7 +91,13 @@ class ControllerSession extends ChangeNotifier {
 
   // ------------------------------------------------------------- connection
 
-  Future<void> connect() async {
+  Future<void>? _connecting;
+
+  /// Opens the link again. Calls made meanwhile share the same attempt: the
+  /// upload and the user or the polling may notice a dead link at once.
+  Future<void> connect() => _connecting ??= _connect().whenComplete(() => _connecting = null);
+
+  Future<void> _connect() async {
     state = SessionState.connecting;
     error = null;
     needsPassphrase = false;
@@ -135,8 +151,8 @@ class ControllerSession extends ChangeNotifier {
       state = SessionState.failed;
       error = e;
     }
-    // While SIP restarts after an update, failures are expected: keep waiting.
-    if (_restarting && state == SessionState.failed) state = SessionState.connecting;
+    // An update reconnects by itself: keep the last data on screen meanwhile.
+    if (updating && state == SessionState.failed) state = SessionState.disconnected;
     _notify();
   }
 
@@ -204,7 +220,8 @@ class ControllerSession extends ChangeNotifier {
       try {
         await t.close();
       } catch (_) {}
-      if (t.kind == TransportKind.wifi) await WifiHotspot.release();
+      // The demo has no hotspot: do not take it from a controller being updated.
+      if (t.kind == TransportKind.wifi && transportFactory == null) await WifiHotspot.release();
     }
   }
 
@@ -236,7 +253,11 @@ class ControllerSession extends ChangeNotifier {
 
   /// Runs a write action, then refreshes. Errors are rethrown for the UI.
   Future<void> run(Future<void> Function(SipApi api) action, {bool full = false}) async {
-    busy = true;
+    if (restarting) throw const ControllerRestartingException();
+    if (updating && state != SessionState.connected) {
+      throw const TransportException(TransportError.unreachable);
+    }
+    _working = true;
     _notify();
     try {
       await action(api);
@@ -246,7 +267,7 @@ class ControllerSession extends ChangeNotifier {
         await refreshStatus();
       }
     } finally {
-      busy = false;
+      _working = false;
       _notify();
     }
   }
@@ -312,7 +333,7 @@ class ControllerSession extends ChangeNotifier {
   /// Sets the clock, but not while a station runs: the jump would cut it
   /// short or stretch it. Retried on every status refresh.
   Future<void> _syncClockIfIdle() async {
-    if (!_clockPending || _restarting || stations.any((x) => x.state == StationState.on)) return;
+    if (!_clockPending || restarting || stations.any((x) => x.state == StationState.on)) return;
     _clockPending = false;
     try {
       clockRtcWritten = await api.setClock(DateTime.now());
@@ -332,14 +353,18 @@ class ControllerSession extends ChangeNotifier {
 
   /// Version the controller ran before the last package install.
   String packageFrom = '';
-  bool _restarting = false;
+
+  /// An update is under way. During the upload the controller works as usual.
+  bool get updating => packageStage == PackageStage.uploading || restarting;
+
+  /// The controller is installing the package or coming back from the restart.
+  bool get restarting => packageStage == PackageStage.installing || packageStage == PackageStage.restarting;
 
   /// Uploads [pkg] (resuming if the link dropped), installs it and waits for
-  /// SIP to come back with the new version.
+  /// SIP to come back with the new version. The controller stays usable during
+  /// the upload: status polling and commands go in between the chunks.
   Future<void> installPackage(FirmwarePackage pkg) async {
-    if (busy || _api == null) return;
-    busy = true;
-    _poll?.cancel();
+    if (busy || updating || _api == null) return;
     packageStage = PackageStage.uploading;
     packageVersion = pkg.version;
     packageFrom = bridge?.firmware ?? '';
@@ -347,28 +372,13 @@ class ControllerSession extends ChangeNotifier {
     packageError = '';
     _notify();
     try {
-      final bytes = await File(pkg.path).readAsBytes();
-      // Requests travel whole over BLE (max 256 KB, base64 adds a third).
-      final chunk = kind == TransportKind.ble ? 24 * 1024 : 192 * 1024;
-      var got = await api.updateBegin(pkg.version, bytes.length, pkg.sha256);
-      var retries = 0;
-      while (got < bytes.length) {
-        try {
-          got = await api.updateChunk(got, bytes.sublist(got, math.min(got + chunk, bytes.length)));
-          retries = 0;
-        } on SipUploadOffset catch (e) {
-          got = e.received;
-        } on TransportException {
-          if (++retries > 3) rethrow;
-          await Future<void>.delayed(const Duration(seconds: 2));
-          got = await api.updateBegin(pkg.version, bytes.length, pkg.sha256);
-        }
-        packageProgress = got / bytes.length;
-        _notify();
-      }
+      await _upload(pkg, await File(pkg.path).readAsBytes());
       packageStage = PackageStage.installing;
       _notify();
-      _restarting = true;
+      // Let a command that is already on its way finish before SIP restarts.
+      while (_working) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
       try {
         await api.updateApply();
       } on TransportException {
@@ -382,13 +392,36 @@ class ControllerSession extends ChangeNotifier {
       packageStage = PackageStage.failed;
       packageError = '$e';
     } finally {
-      _restarting = false;
-      busy = false;
-      if (state == SessionState.connecting) {
-        state = SessionState.failed;
-        error ??= TimeoutException('restart');
-      }
       if (state == SessionState.connected) _startPolling();
+      _notify();
+    }
+  }
+
+  Future<void> _upload(FirmwarePackage pkg, List<int> bytes) async {
+    // Small enough for other requests to get their turn soon: over BLE they
+    // travel one at a time.
+    final chunk = kind == TransportKind.ble ? 8 * 1024 : 192 * 1024;
+    int? got; // null: ask the controller what it already has
+    var retries = 0;
+    while (got == null || got < bytes.length) {
+      try {
+        if (got == null) {
+          got = await api.updateBegin(pkg.version, bytes.length, pkg.sha256);
+        } else {
+          got = await api.updateChunk(got, bytes.sublist(got, math.min(got + chunk, bytes.length)));
+          retries = 0;
+        }
+      } on SipUploadOffset catch (e) {
+        got = e.received;
+      } on TransportException {
+        do {
+          if (++retries > 4) rethrow;
+          await Future<void>.delayed(retryDelay);
+          if (state != SessionState.connected || retries > 1) await connect();
+        } while (state != SessionState.connected);
+        got = null;
+      }
+      if (got != null) packageProgress = got / bytes.length;
       _notify();
     }
   }
@@ -396,7 +429,7 @@ class ControllerSession extends ChangeNotifier {
   Future<void> _awaitRestart(String version) async {
     await Future<void>.delayed(restartGrace);
     final deadline = DateTime.now().add(const Duration(minutes: 3));
-    while (!_disposed && DateTime.now().isBefore(deadline)) {
+    while (!_disposed) {
       await connect();
       if (state == SessionState.connected) {
         final now = bridge?.firmware ?? '';
@@ -405,6 +438,8 @@ class ControllerSession extends ChangeNotifier {
         }
         return;
       }
+      // Checked after trying: the phone may have been asleep past the deadline.
+      if (DateTime.now().isAfter(deadline)) break;
       await Future<void>.delayed(const Duration(seconds: 5));
     }
     throw TimeoutException('restart');
@@ -413,6 +448,10 @@ class ControllerSession extends ChangeNotifier {
   /// Time SIP needs to go down before reconnecting makes sense.
   @visibleForTesting
   static Duration restartGrace = const Duration(seconds: 8);
+
+  /// Pause before an interrupted upload goes on.
+  @visibleForTesting
+  static Duration retryDelay = const Duration(seconds: 2);
 
   /// What SIP versions after [from] up to [to] changed: from the controller
   /// when it serves its history, plus [fallback] (the copy downloaded with the

@@ -1,5 +1,6 @@
 // Renders the main screens to PNG for documentation. Skipped unless
 // SCREENSHOTS=1:   SCREENSHOTS=1 flutter test test/screenshots --update-goldens
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -11,6 +12,7 @@ import 'package:sip_mobile/core/model/device_profile.dart';
 import 'package:sip_mobile/core/transport/transport.dart';
 import 'package:sip_mobile/core/update/changelog.dart';
 import 'package:sip_mobile/core/update/firmware_service.dart';
+import 'package:sip_mobile/state/controller_session.dart';
 import 'package:sip_mobile/state/firmware_model.dart';
 import 'package:sip_mobile/state/devices_model.dart';
 import 'package:sip_mobile/state/update_model.dart';
@@ -155,6 +157,40 @@ void main() {
     await pumpApp(t, controller(),
         package: const FirmwarePackage(version: '4.1.62', sha256: '', size: 1, path: '/tmp/x'));
     await shot(t, '6_controller_update');
+  }, skip: !enabled);
+
+  testWidgets('controller update in the background', (t) async {
+    final file = File('${Directory.systemTemp.createTempSync('shot').path}/sip.tar.gz')
+      ..writeAsBytesSync(List.filled(480 * 1024, 7));
+    addTearDown(() => file.parent.deleteSync(recursive: true));
+    final hold = Completer<void>();
+    fake
+      ..updateApi = true
+      ..fwv = '4.1.60'
+      ..fwvAfterApply = '4.1.62'
+      ..before = (r) async {
+        if (r.path == '/api/v1/update/chunk' && r.query['offset'] != '0') await hold.future;
+      };
+    await pumpApp(t, controller(),
+        package: FirmwarePackage(version: '4.1.62', sha256: 'x', size: 480 * 1024, path: file.path));
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await t.tap(find.text('Actualizar'));
+    await settle();
+    await t.tap(find.text('Actualizar').last);
+    await settle();
+    await shot(t, '10_controller_updating');
+    await t.tap(find.byType(BackButton));
+    await settle();
+    await shot(t, '11_background_update');
+    ControllerSession.restartGrace = Duration.zero;
+    hold.complete();
+    await settle();
   }, skip: !enabled);
 
   Map<String, dynamic> rel(String v, String date, List<(String, String)> changes) => {
