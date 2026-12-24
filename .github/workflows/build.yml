@@ -16,8 +16,6 @@ jobs:
     permissions:
       contents: write # to publish the GitHub release on v* tags
     timeout-minutes: 45
-    outputs:
-      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,11 +113,21 @@ jobs:
           case "$VERSION" in *-*) PRERELEASE="--prerelease";; esac
           # The release may already exist if it was drafted on github.com with this tag.
           cp assets/changelog.json changelog.json
+          # No iOS build for now: carry over the newest SideStore source already published, so
+          # releases/latest/download/sidestore.json keeps offering the last iPhone build.
+          SIDESTORE=""
+          for OLD in $(gh release list --exclude-drafts --exclude-pre-releases --limit 30 --json tagName --jq '.[].tagName'); do
+            if gh release download "$OLD" --pattern sidestore.json --clobber 2>/dev/null; then
+              SIDESTORE="sidestore.json"
+              break
+            fi
+          done
+          [ -n "$SIDESTORE" ] || echo "::warning::No previous release has a sidestore.json to carry over."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "sip-riego-$VERSION.apk" changelog.json --clobber
+            gh release upload "$TAG" "sip-riego-$VERSION.apk" changelog.json $SIDESTORE --clobber
           else
             # On main this also creates the tag at the built commit.
-            gh release create "$TAG" "sip-riego-$VERSION.apk" changelog.json --target "$GITHUB_SHA" \
+            gh release create "$TAG" "sip-riego-$VERSION.apk" changelog.json $SIDESTORE --target "$GITHUB_SHA" \
               --title "SIP Riego $VERSION" --notes-file release-notes.md $PRERELEASE
           fi
 
@@ -127,71 +135,4 @@ jobs:
         with:
           name: sip-mobile-apk-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-
-  ios:
-    # Unsigned iPhone build. On a release it is attached as sip-riego-X.Y.Z.ipa together with
-    # sidestore.json, the source SideStore reads from
-    # https://github.com/<repo>/releases/latest/download/sidestore.json: SideStore signs the IPA
-    # on the phone with a free Apple ID and offers each new release as an update.
-    needs: android # the release must exist before the IPA is attached to it
-    runs-on: macos-latest
-    permissions:
-      contents: write
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # for the changelog
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.50.3"
-          channel: stable
-          cache: true
-
-      - run: flutter pub get
-
-      - name: Changelog
-        env:
-          RELEASE_VERSION: ${{ needs.android.outputs.version }}
-        run: python3 tool/changelog.py json ${RELEASE_VERSION:+--version "$RELEASE_VERSION"} --out assets/changelog.json
-
-      - name: Build iOS (no code signing)
-        env:
-          RELEASE_VERSION: ${{ needs.android.outputs.version }}
-        run: |
-          ARGS="--build-number=${{ github.run_number }}"
-          if [ -n "$RELEASE_VERSION" ]; then
-            ARGS="$ARGS --build-name=$RELEASE_VERSION"
-          fi
-          flutter build ios --release --no-codesign $ARGS
-
-      # An IPA is just the app inside a Payload folder, zipped.
-      - name: Package unsigned IPA
-        run: |
-          mkdir -p ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app ipa/Payload/
-          (cd ipa && zip -qry ../sip-riego-unsigned.ipa Payload)
-
-      - name: Attach IPA and SideStore source to the release
-        if: needs.android.outputs.version != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.android.outputs.version }}
-        run: |
-          TAG="v$VERSION"
-          IPA="sip-riego-$VERSION.ipa"
-          cp sip-riego-unsigned.ipa "$IPA"
-          python3 .github/scripts/sidestore_source.py "$IPA" "$VERSION" "${{ github.run_number }}" \
-            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$IPA" \
-            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png" \
-            sidestore.json
-          cat sidestore.json
-          gh release upload "$TAG" "$IPA" sidestore.json --clobber
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sip-mobile-ios-unsigned-${{ github.run_number }}
-          path: sip-riego-unsigned.ipa
           if-no-files-found: error
