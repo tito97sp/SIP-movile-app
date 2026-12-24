@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../core/api/sip_api.dart';
 import '../core/transport/transport.dart';
 import '../l10n/app_localizations.dart';
+import '../state/controller_session.dart';
 import '../state/firmware_model.dart';
 
 extension L10nX on BuildContext {
@@ -28,6 +29,7 @@ String errorText(AppLocalizations l, Object? e) {
       TransportError.wifiNotJoined => l.errJoinWifi(e.detail),
     };
   }
+  if (e is ControllerRestartingException) return l.errRestarting;
   if (e is SipApiException) return l.errGeneric(e.message);
   return l.errGeneric('$e');
 }

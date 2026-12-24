@@ -1199,6 +1199,24 @@ abstract class AppLocalizations {
   /// **'Sending to the controller… {percent}%'**
   String piUploading(String percent);
 
+  /// No description provided for @piKeepUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep using the app meanwhile; just do not close it.'**
+  String get piKeepUsing;
+
+  /// No description provided for @piWifiTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is being updated over Wi-Fi. Wait until it finishes or connect over Bluetooth.'**
+  String piWifiTaken(String name);
+
+  /// No description provided for @errRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'The controller is restarting. Wait a moment.'**
+  String get errRestarting;
+
   /// No description provided for @piInstalling.
   ///
   /// In en, this message translates to:

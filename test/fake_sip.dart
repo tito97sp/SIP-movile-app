@@ -37,6 +37,9 @@ class FakeSip implements SipTransport {
   /// /api/v1/changelog answer; null = older bridge without it.
   Map<String, dynamic>? changelog;
 
+  /// Runs before a request is answered: to hold it back or make it fail.
+  Future<void> Function(SipRequest r)? before;
+
   /// Version reported after an install ("restart").
   String fwvAfterApply = '';
 
@@ -67,6 +70,7 @@ class FakeSip implements SipTransport {
   Future<SipResponse> send(SipRequest r) async {
     if (stale) throw const TransportException(TransportError.timeout);
     requests.add(r);
+    await before?.call(r);
     final q = r.query;
     if (r.path == '/api/v1/info') {
       return bridge

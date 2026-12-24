@@ -629,6 +629,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get piKeepUsing =>
+      'You can keep using the app meanwhile; just do not close it.';
+
+  @override
+  String piWifiTaken(String name) {
+    return '$name is being updated over Wi-Fi. Wait until it finishes or connect over Bluetooth.';
+  }
+
+  @override
+  String get errRestarting => 'The controller is restarting. Wait a moment.';
+
+  @override
   String get piInstalling => 'Installing…';
 
   @override

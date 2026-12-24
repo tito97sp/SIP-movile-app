@@ -386,6 +386,16 @@
       }
     }
   },
+  "piKeepUsing": "You can keep using the app meanwhile; just do not close it.",
+  "piWifiTaken": "{name} is being updated over Wi-Fi. Wait until it finishes or connect over Bluetooth.",
+  "@piWifiTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errRestarting": "The controller is restarting. Wait a moment.",
   "piInstalling": "Installing…",
   "piRestarting": "Installing version {version}. The controller is restarting…",
   "@piRestarting": {

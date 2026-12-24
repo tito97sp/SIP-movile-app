@@ -3,12 +3,15 @@ import 'package:provider/provider.dart';
 
 import '../../core/model/device_profile.dart';
 import '../../core/transport/transport.dart';
+import '../../state/active_sessions.dart';
 import '../../state/devices_model.dart';
+import '../theme.dart';
 import '../util.dart';
 import 'controller_screen.dart';
 import 'device_form_screen.dart';
 import 'qr_scan_screen.dart';
 import '../widgets/app_menu.dart';
+import '../widgets/package_card.dart';
 import '../widgets/update_banner.dart';
 
 class DevicesScreen extends StatelessWidget {
@@ -123,6 +126,9 @@ class _DeviceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     final last = device.lastTransport;
+    final sessions = context.watch<ActiveSessions>();
+    final updating = sessions.updating(device.key);
+    final result = sessions.result(device.key);
     final theme = Theme.of(context);
     final c = theme.colorScheme;
     return Card(
@@ -153,7 +159,9 @@ class _DeviceCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant)),
               ]),
             ),
+            // Editing or deleting it would interfere with the update.
             PopupMenuButton<String>(
+              enabled: updating == null,
               onSelected: (v) async {
                 if (v == 'edit') {
                   await Navigator.push(context,
@@ -170,6 +178,13 @@ class _DeviceCard extends StatelessWidget {
               ],
             ),
           ]),
+          if (updating != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 14, right: 12),
+              child: UpdateProgress(session: updating),
+            )
+          else if (result != null)
+            _UpdateResultRow(result: result, onClose: () => sessions.dismissResult(device.key)),
           const SizedBox(height: 16),
           // The user explicitly picks the link (field requirement).
           Row(children: [
@@ -178,7 +193,7 @@ class _DeviceCard extends StatelessWidget {
                 icon: Icons.wifi,
                 label: l.wifi,
                 hint: device.hasWifi ? (device.ssid.isEmpty ? device.ip : device.ssid) : l.wifiNotConfigured,
-                enabled: device.hasWifi,
+                enabled: device.hasWifi && (updating == null || updating.kind == TransportKind.wifi),
                 highlighted: last == TransportKind.wifi,
                 onTap: () => _open(context, TransportKind.wifi),
               ),
@@ -189,7 +204,7 @@ class _DeviceCard extends StatelessWidget {
                 icon: Icons.bluetooth,
                 label: l.bluetooth,
                 hint: device.hasBle ? device.bleName : l.bleNotConfigured,
-                enabled: device.hasBle,
+                enabled: device.hasBle && (updating == null || updating.kind == TransportKind.ble),
                 highlighted: last == TransportKind.ble,
                 onTap: () => _open(context, TransportKind.ble),
               ),
@@ -202,9 +217,45 @@ class _DeviceCard extends StatelessWidget {
   }
 
   void _open(BuildContext context, TransportKind kind) {
+    final other = context.read<ActiveSessions>().wifiTakenBy(device, kind);
+    if (other != null) {
+      toast(context, context.l.piWifiTaken(other.name));
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => ControllerScreen(profile: device, kind: kind)),
+    );
+  }
+}
+
+/// How an update that ended while no screen showed it went.
+class _UpdateResultRow extends StatelessWidget {
+  const _UpdateResultRow({required this.result, required this.onClose});
+  final UpdateResult result;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final p = SipColors.of(context);
+    final ok = result.error.isEmpty;
+    final color = ok ? p.accent : p.danger;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(children: [
+        Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded, size: 20, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(ok ? l.piUpdated(result.version) : l.piUpdateFailed(result.error),
+              style: TextStyle(fontSize: 13.5, color: ok ? p.ink : p.danger, height: 1.3)),
+        ),
+        IconButton(
+          onPressed: onClose,
+          icon: Icon(Icons.close_rounded, size: 20, color: p.ink2),
+          visualDensity: VisualDensity.compact,
+        ),
+      ]),
     );
   }
 }
