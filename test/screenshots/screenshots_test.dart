@@ -126,6 +126,31 @@ void main() {
     await shot(t, '4_program_editor');
   }, skip: !enabled);
 
+  testWidgets('watering calendar', (t) async {
+    // The fake controller's clock reads 06:00 on Friday, 4 October 2024.
+    fake
+      ..mm = 0
+      ..statusOverride = {}
+      ..log = [
+        {'program': 'Manual', 'station': 3, 'duration': '40:00', 'start': '01:10:00', 'date': '2024-10-04'},
+        {'program': 'Césped verano', 'station': 5, 'duration': '55:00', 'start': '03:30:00', 'date': '2024-10-04'},
+      ]
+      ..pd[0]['duration_sec'] = [2700]
+      ..pd[1]['day_mask'] = 0;
+    await pumpApp(t, controller());
+    await t.tap(find.text('Programas').last);
+    await t.pump(const Duration(seconds: 1));
+    await t.tap(find.text('Calendario'));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '12_calendar');
+    await t.tap(find.text('Invernadero').first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await shot(t, '13_calendar_station');
+  }, skip: !enabled);
+
   testWidgets('settings', (t) async {
     await pumpApp(t, controller());
     await t.tap(find.text('Ajustes').last);

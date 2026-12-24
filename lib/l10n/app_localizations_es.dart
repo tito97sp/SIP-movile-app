@@ -359,6 +359,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get daysShort => 'Lun,Mar,Mié,Jue,Vie,Sáb,Dom';
 
   @override
+  String get viewList => 'Lista';
+
+  @override
+  String get viewCalendar => 'Calendario';
+
+  @override
+  String get calToday => 'Hoy';
+
+  @override
+  String get calPrevDay => 'Día anterior';
+
+  @override
+  String get calNextDay => 'Día siguiente';
+
+  @override
+  String get calDone => 'Regado';
+
+  @override
+  String get calPlanned => 'Previsto';
+
+  @override
+  String get calNone => 'Sin riegos este día';
+
+  @override
+  String get calSystemOff =>
+      'El sistema está apagado: los programas no regarán.';
+
+  @override
+  String get calManual => 'En modo manual los programas no riegan.';
+
+  @override
+  String get calLogOff => 'No se pudo leer lo que ya se ha regado.';
+
+  @override
+  String calRain(String time) {
+    return 'Retraso por lluvia hasta $time: solo regarán las estaciones que ignoran la lluvia.';
+  }
+
+  @override
   String get errEndBeforeStart =>
       'La hora de fin debe ser posterior a la de inicio.';
 

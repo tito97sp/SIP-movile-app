@@ -719,6 +719,78 @@ abstract class AppLocalizations {
   /// **'Mon,Tue,Wed,Thu,Fri,Sat,Sun'**
   String get daysShort;
 
+  /// No description provided for @viewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get viewList;
+
+  /// No description provided for @viewCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get viewCalendar;
+
+  /// No description provided for @calToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calToday;
+
+  /// No description provided for @calPrevDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get calPrevDay;
+
+  /// No description provided for @calNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get calNextDay;
+
+  /// No description provided for @calDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Watered'**
+  String get calDone;
+
+  /// No description provided for @calPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get calPlanned;
+
+  /// No description provided for @calNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No watering on this day'**
+  String get calNone;
+
+  /// No description provided for @calSystemOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The system is off: programs will not water.'**
+  String get calSystemOff;
+
+  /// No description provided for @calManual.
+  ///
+  /// In en, this message translates to:
+  /// **'In manual mode programs do not water.'**
+  String get calManual;
+
+  /// No description provided for @calLogOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read what was already watered.'**
+  String get calLogOff;
+
+  /// No description provided for @calRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain delay until {time}: only stations that ignore rain will water.'**
+  String calRain(String time);
+
   /// No description provided for @errEndBeforeStart.
   ///
   /// In en, this message translates to:
